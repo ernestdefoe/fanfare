@@ -142,14 +142,7 @@ export default class Widget extends Component<WidgetAttrs> {
             more(data.courses!.more, strip)
           )
         : null,
-      contests.length
-        ? group(
-            '🏆',
-            t('widget.contests'),
-            contests.map((c) => this.contestRow(c, strip)),
-            more(data.contests!.more, strip)
-          )
-        : null,
+      contests.length ? group('🏆', t('widget.contests'), this.contestRows(contests, strip), more(data.contests!.more, strip)) : null,
     ];
   }
 
@@ -204,7 +197,22 @@ export default class Widget extends Component<WidgetAttrs> {
     );
   }
 
-  /** Who placed in or won an award in a contest: "1st place · Winter Jam", linking to the contest. */
+  /** The winners under each contest's name (once; the strip shows the people alone). The server lists them contest by contest. */
+  contestRows(list: ContestWin[], strip: boolean): Mithril.Children {
+    return list.flatMap((c, i) => {
+      const row = this.contestRow(c, strip);
+      const heading =
+        !strip && (i === 0 || list[i - 1].url !== c.url) ? (
+          <a href={c.url || undefined} className="FanfareWidget-contest" key={'contest-title' + c.id}>
+            {c.title}
+          </a>
+        ) : null;
+      // Every child keyed, none null: Mithril won't mix keyed and unkeyed siblings.
+      return [heading, row].filter((v) => v !== null);
+    });
+  }
+
+  /** Who placed in or won an award in a contest: "1st place" or "Best Fun". */
   contestRow(c: ContestWin, strip: boolean) {
     const u = fanfare().contests!.users[c.user];
     if (!u) return null;
@@ -219,11 +227,7 @@ export default class Widget extends Component<WidgetAttrs> {
             <Link href={app.route('user', { username: u.slug })} className="FanfareWidget-name">
               {u.name}
             </Link>
-            {strip ? null : (
-              <a href={c.url || undefined} className="FanfareWidget-sub FanfareWidget-course">
-                {what} · {c.title}
-              </a>
-            )}
+            {strip ? null : <span className="FanfareWidget-sub">{what}</span>}
           </span>
         </span>
         {this.wishButton(c.user, 'contest', u.name, c.id)}
