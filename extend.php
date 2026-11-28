@@ -19,6 +19,7 @@ use ErnestDefoe\Fanfare\Content\AdminPayload;
 use ErnestDefoe\Fanfare\Content\Inject;
 use ErnestDefoe\Fanfare\Extend\With;
 use ErnestDefoe\Fanfare\Gdpr\FanfareData;
+use ErnestDefoe\Fanfare\Listener\CelebrateGoal;
 use ErnestDefoe\Fanfare\Listener\ForgetCourseList;
 use ErnestDefoe\Fanfare\Listener\RecordCourseCompletion;
 use ErnestDefoe\Fanfare\Notification\DayBlueprint;
@@ -76,6 +77,8 @@ return [
         // The newest course completion whose moment already opened by itself.
         ->registerPreference('fanfareCourseSeen', fn ($value) => max(0, (int) $value), 0)
         // Today's people put away with the ×: a fingerprint of who was listed then.
+        // The newest community moment (milestone, goal reached) whose moment already opened by itself.
+        ->registerPreference('fanfareMomentSeen', fn ($value) => max(0, (int) $value), 0)
         ->registerPreference('fanfareWidgetClosed', fn ($value) => substr((string) $value, 0, 32), ''),
 
     (new Extend\Console())
@@ -96,6 +99,12 @@ return [
                 ->listen(\Ernestdefoe\Syllabus\Event\CourseCompleted::class, RecordCourseCompletion::class)
                 ->listen(Saving::class, ForgetCourseList::class),
         ])
+        ->whenExtensionEnabled('ernestdefoe-community-goals', fn () => [
+            new With('goals'),
+            // A goal reached: a trophy moment for every member who can see it.
+            (new Extend\Event())->listen(\ErnestDefoe\CommunityGoals\Event\GoalReached::class, CelebrateGoal::class),
+        ])
+        ->whenExtensionEnabled('flarum-tags', fn () => [new With('tags')])
         ->whenExtensionEnabled('ernestdefoe-festoon', fn () => [new With('festoon')])
         ->whenExtensionEnabled('datlechin-birthdays', fn () => [new With('datlechin')])
         ->whenExtensionEnabled('flarum-suspend', fn () => [new With('suspend')])

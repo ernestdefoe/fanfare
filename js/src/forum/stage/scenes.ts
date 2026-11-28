@@ -271,6 +271,38 @@ export const SCENES: Record<string, (m: Moment) => Scene> = {
       lamps().forEach((l) => l.classList.add('lit'));
     },
   }),
+  // The community's moment: a milestone the forum passed, or a Community Goal reached.
+  trophy: (m) => {
+    const count = new Intl.NumberFormat(st.host.locale).format(m.count || 0);
+    const title =
+      m.kind === 'goal'
+        ? st.host.t('goal_title')
+        : m.what === 'tag'
+          ? st.host.t('milestone_tag', { count, tag: m.title || '' })
+          : m.title || st.host.t('milestone_' + (['members', 'discussions', 'posts'].includes(m.what || '') ? m.what : 'members'), { count });
+    const sub = m.kind === 'goal' ? m.title || '' : '';
+    return {
+      tune: 'fanfare',
+      btn: '#b8862a',
+      ink: '#6b4a10',
+      spot: 'rgba(255,214,110,.55)',
+      svg: () => A.trophySVG(esc(count)),
+      title: [0, 0, 0, 0],
+      foot: [73.5, 12, 76, 24.5],
+      titleHtml: '',
+      footHtml: `<h2 class="Script t-anniv t-trophy${long(title)}${title.length > 40 ? ' longer' : ''}" id="ffTitle" tabindex="-1">${esc(title)}</h2>
+        ${sub ? `<p class="Sub sub-anniv">${esc(sub)}</p>` : ''}${m.message ? `<p class="Sub sub-anniv">${esc(m.message)}</p>` : ''}
+        <div class="Acts">${playBtn('play_fanfare')}${muteBtn()}</div>`,
+      play() {
+        st.fx.confetti(220, ['#ffd36b', '#b8862a', '#ffffff', '#3f7d3a']);
+        later(() => st.fx.confetti(120), 900);
+        later(() => lamps().forEach((l) => l.classList.add('lit')), 1200);
+      },
+      calm() {
+        lamps().forEach((l) => l.classList.add('lit'));
+      },
+    };
+  },
   // A day the admin made in Festoon: its name, emoji and two colors.
   custom: (m) => {
     const primary = color(m.primary, '#536f90');

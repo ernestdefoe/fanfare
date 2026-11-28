@@ -14,3 +14,17 @@
 .FanfareOccasions-next { white-space: nowrap; color: var(--text-color); }
 .FanfareOccasions-festoon { display: block; font-size: 12px; color: var(--muted-color); margin-left: 52px; }
 .FanfareOccasions-people { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--muted-color); }
+
+.FanfareMilestones-row {
+  display: grid;
+  grid-template-columns: minmax(~"min(160px, 100%)", 180px) auto 110px minmax(0, 1fr) minmax(0, 1.4fr) auto;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+
+  > * { min-width: 0; }
+}
+.FanfareMilestones-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+@media (max-width: 767px) {
+  .FanfareMilestones-row { grid-template-columns: 1fr 1fr; padding-bottom: 8px; border-bottom: 1px solid var(--control-bg); }
+}

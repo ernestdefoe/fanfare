@@ -4,6 +4,7 @@ import Extend from 'flarum/common/extenders';
 import type Mithril from 'mithril';
 import type AdminPage from 'flarum/admin/components/AdminPage';
 import Occasions, { type OccasionsData } from './Occasions';
+import Milestones from './Milestones';
 
 const NS = 'ernestdefoe-fanfare';
 const t = (key: string, params: Record<string, unknown> = {}) => app.translator.trans(`${NS}.admin.settings.${key}`, params);
@@ -45,6 +46,10 @@ export default [
       77
     )
     .customSetting(() => (data().syllabus ? m(CoursePreview) : null), 76)
+    // All-time milestones; reached Community Goals are celebrated too, when it's installed.
+    .customSetting(function (this: AdminPage) {
+      return <Milestones setting={this.setting(`${NS}.community_milestones`)} data={data()} />;
+    }, 72)
     .customSetting(() => <h3 className="FanfareAdmin-heading">{t('effects_heading')}</h3>, 70)
     .customSetting(() => <p className="helpText">{t('effects_help')}</p>, 69)
     .setting(

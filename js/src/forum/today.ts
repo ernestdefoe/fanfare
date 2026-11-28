@@ -44,6 +44,7 @@ const EMOJI: Record<string, string> = {
   thanksgiving: '🍂',
   thanksgiving_ca: '🍂',
   course: '🎓',
+  trophy: '🏆',
 };
 
 /** A moment's emoji: a Festoon day brings its own. */
@@ -51,7 +52,7 @@ export const emoji = (moment: Moment): string => (moment.id === 'custom' && mome
 
 /**
  * The moments for this member today, most personal first: a course they just
- * completed, their birthday, their join anniversary, the forum's birthday,
+ * completed, the community's newest milestone or reached goal, their birthday, their join anniversary, the forum's birthday,
  * then the holidays (Festoon's own days among them).
  */
 export function moments(data: FanfareData, day = localDay()): Moment[] {
@@ -62,6 +63,21 @@ export function moments(data: FanfareData, day = localDay()): Moment[] {
   const course = (data.myCourses || [])[0];
   if (course) {
     out.push({ id: 'course', key: 'course:' + course.id, achievement: course.id, course: course.title, url: course.url });
+  }
+
+  // The community's newest moment: a milestone passed, a Community Goal reached.
+  const cm = (data.moments || [])[0];
+  if (cm) {
+    out.push({
+      id: 'trophy',
+      key: 'moment:' + cm.id,
+      momentId: cm.id,
+      kind: cm.kind,
+      title: cm.title,
+      message: cm.message,
+      count: cm.count,
+      what: cm.what,
+    });
   }
 
   if (mine?.birthday && mine.md && isToday(mine.md, day)) {

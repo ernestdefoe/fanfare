@@ -6,6 +6,7 @@ use DateTimeImmutable;
 use ErnestDefoe\Fanfare\Achievement;
 use ErnestDefoe\Fanfare\Config;
 use ErnestDefoe\Fanfare\Courses;
+use ErnestDefoe\Fanfare\Moments;
 use ErnestDefoe\Fanfare\Occasions;
 use ErnestDefoe\Fanfare\People;
 use ErnestDefoe\Fanfare\Wish;
@@ -38,6 +39,7 @@ class Inject
         protected Occasions $occasions,
         protected People $people,
         protected Courses $courses,
+        protected Moments $moments,
         protected Repository $cache,
         Factory $filesystems,
     ) {
@@ -142,7 +144,12 @@ class Inject
             ? ($preview['id'] === 'course' ? [['id' => 0, 'title' => '', 'url' => null, 'at' => $today->format('c')]] : [])
             : $this->courses->mine($actor);
 
-        return $courses ? $data + ['myCourses' => $courses] : $data;
+        // The community's moments: a milestone passed, a Community Goal reached.
+        $moments = $preview !== null
+            ? ($preview['id'] === 'milestone' ? [['id' => 0, 'kind' => 'milestone', 'title' => '', 'message' => null, 'count' => 1000, 'what' => 'members', 'at' => $today->format('c')]] : [])
+            : $this->moments->forViewer($actor);
+
+        return $data + array_filter(['myCourses' => $courses, 'moments' => $moments]);
     }
 
     /** ?fanfare=<id> lets an admin see any occasion today, or a birthday, anniversary or the forum's birthday. */
@@ -150,7 +157,7 @@ class Inject
     {
         $id = $request->getQueryParams()[self::PREVIEW] ?? null;
 
-        if (! is_string($id) || ! $actor->isAdmin() || ! (isset($this->config->occasions()[$id]) || in_array($id, ['birthday', 'anniversary', 'forum', 'course'], true))) {
+        if (! is_string($id) || ! $actor->isAdmin() || ! (isset($this->config->occasions()[$id]) || in_array($id, ['birthday', 'anniversary', 'forum', 'course', 'milestone'], true))) {
             return null;
         }
 

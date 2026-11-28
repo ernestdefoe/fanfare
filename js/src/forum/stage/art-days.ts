@@ -1,5 +1,5 @@
-/* Centrepieces for days that come from other extensions: a Syllabus course completed, a Festoon day of the admin's own. viewBox 600 x 700. */
-import { nr, DEFS } from './art';
+/* Centrepieces for days that come from other extensions or the community: a Syllabus course completed, a Festoon day of the admin's own, a milestone or a Community Goal. viewBox 600 x 700. */
+import { nr, DEFS, GOLD_STOPS } from './art';
 
 /* A course completed: a mortarboard over a rolled diploma tied with a ribbon, and a plaque */
 export function gradSVG() {
@@ -58,4 +58,33 @@ export function rosetteSVG(primary: string, secondary: string, emoji: string) {
     ${emoji ? `<text class="RosetteEmoji" x="300" y="252" text-anchor="middle" dominant-baseline="central" font-size="150">${emoji}</text>` : `<circle cx="300" cy="250" r="40" fill="url(#ff-gold)"/>`}
     ${sparkle(120, 90, 1, 0)}${sparkle(500, 110, 1.2, -0.6)}${sparkle(530, 380, 0.8, -1.1)}${sparkle(80, 330, 0.7, -0.3)}
     <rect x="70" y="500" width="460" height="192" rx="26" fill="url(#ff-cplaque)" stroke="url(#ff-gold)" stroke-width="4"/></svg>`;
+}
+
+/* The community's moment: a gold cup with the number on it, laurels, and a plaque */
+export function trophySVG(label: string) {
+  const sparkle = (x: number, y: number, s: number, d: number) =>
+    `<path class="twk" style="animation-delay:${d}s" d="M${x} ${y - 12 * s} Q${x + 2 * s} ${y - 2 * s} ${x + 12 * s} ${y} Q${x + 2 * s} ${y + 2 * s} ${x} ${y + 12 * s} Q${x - 2 * s} ${y + 2 * s} ${x - 12 * s} ${y} Q${x - 2 * s} ${y - 2 * s} ${x} ${y - 12 * s}Z" fill="#fff3c4"/>`;
+  const leaf = (x: number, y: number, rot: number) =>
+    `<ellipse cx="${x}" cy="${y}" rx="15" ry="6" transform="rotate(${rot} ${x} ${y})" fill="#3f7d3a"/>`;
+  let laurel = '';
+  for (let i = 0; i < 7; i++) {
+    laurel += leaf(nr(150 - i * 4), nr(360 - i * 34), nr(-60 + i * 8)) + leaf(nr(450 + i * 4), nr(360 - i * 34), nr(60 - i * 8));
+  }
+  const size = label.length > 6 ? 46 : label.length > 4 ? 58 : 72;
+  return `<svg viewBox="0 0 600 700"><defs>${DEFS}
+      <linearGradient id="ff-cup" x1="0" x2="1">${GOLD_STOPS}</linearGradient>
+      <linearGradient id="ff-tplaque" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f1f4fa"/></linearGradient></defs>
+    <circle cx="300" cy="260" r="240" fill="rgba(255,214,110,.3)" filter="url(#ff-blur)"/>
+    ${laurel}
+    <path d="M200 120 Q130 120 140 200 Q150 270 225 285" fill="none" stroke="url(#ff-cup)" stroke-width="16" stroke-linecap="round"/>
+    <path d="M400 120 Q470 120 460 200 Q450 270 375 285" fill="none" stroke="url(#ff-cup)" stroke-width="16" stroke-linecap="round"/>
+    <path d="M190 100 H410 Q410 300 300 340 Q190 300 190 100Z" fill="url(#ff-cup)"/>
+    <path d="M190 100 H410" stroke="#fff3c4" stroke-width="5" opacity=".7"/>
+    <g class="Lamp" data-i="0"><circle class="Flame" cx="300" cy="200" r="120" fill="url(#ff-glow)" opacity=".6"/></g>
+    <text x="300" y="${200 + size * 0.35}" text-anchor="middle" font-family="Pacifico, cursive" font-size="${size}" fill="#6b4a10">${label}</text>
+    <rect x="285" y="336" width="30" height="56" fill="url(#ff-cup)"/>
+    <path d="M220 392 H380 L392 440 H208Z" fill="url(#ff-cup)"/>
+    <rect x="196" y="440" width="208" height="26" rx="6" fill="#6b4a10"/>
+    ${sparkle(110, 110, 1, 0)}${sparkle(500, 130, 1.2, -0.6)}${sparkle(510, 380, 0.8, -1.1)}${sparkle(90, 360, 0.7, -0.3)}
+    <rect x="60" y="500" width="480" height="192" rx="26" fill="url(#ff-tplaque)" stroke="url(#ff-cup)" stroke-width="4"/></svg>`;
 }

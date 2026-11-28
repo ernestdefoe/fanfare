@@ -23,6 +23,7 @@ class Config
     public const TIMEZONE = self::P.'timezone';
     public const COURSES = self::P.'courses';
     public const COURSES_PUBLIC = self::P.'courses_public';
+    public const COMMUNITY_MILESTONES = self::P.'community_milestones';
 
     public const INTENSITIES = ['subtle', 'festive', 'full'];
     public const MILESTONE_YEARS = [1, 5, 10, 15, 20, 25, 30];
@@ -76,6 +77,48 @@ class Config
     public function coursesPublic(): bool
     {
         return (bool) $this->settings->get(self::COURSES_PUBLIC);
+    }
+
+    public function goals(): bool
+    {
+        return $this->with('goals');
+    }
+
+    public function tags(): bool
+    {
+        return $this->with('tags');
+    }
+
+    /**
+     * The admin's all-time milestones, cleaned: each a metric (members,
+     * discussions, posts, or discussions in a tag), the number, a title and an
+     * optional message. At most 50.
+     *
+     * @return list<array{metric: string, tag: ?int, at: int, title: string, message: ?string}>
+     */
+    public function communityMilestones(): array
+    {
+        $list = json_decode((string) $this->settings->get(self::COMMUNITY_MILESTONES), true);
+        $out = [];
+
+        foreach (is_array($list) ? array_slice($list, 0, 50) : [] as $m) {
+            $metric = is_array($m) ? ($m['metric'] ?? null) : null;
+            $at = (int) ($m['at'] ?? 0);
+            $tag = isset($m['tag']) ? (int) $m['tag'] : null;
+            if (! in_array($metric, Milestones::METRICS, true) || $at < 1 || ($metric === 'tag' && ! $tag)) {
+                continue;
+            }
+
+            $out[] = [
+                'metric' => $metric,
+                'tag' => $metric === 'tag' ? $tag : null,
+                'at' => $at,
+                'title' => mb_substr(trim(strip_tags((string) ($m['title'] ?? ''))), 0, 120),
+                'message' => mb_substr(trim(strip_tags((string) ($m['message'] ?? ''))), 0, 500) ?: null,
+            ];
+        }
+
+        return $out;
     }
 
     public function suspend(): bool

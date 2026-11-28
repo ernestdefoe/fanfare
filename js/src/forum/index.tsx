@@ -126,13 +126,20 @@ function newYearCountdown(moment: Moment) {
 
 /**
  * First visit of the day: the moment opens by itself (once, unless the admin wants it every time).
- * A course completion opens by itself once, ever; afterwards it waits behind the header button.
+ * A course completion or a community moment opens by itself once, ever; afterwards it waits behind the header button.
  */
 function autoOpen(data: FanfareData, mine: Moment[], day: LocalDay) {
   setTimeout(() => {
+    // A course completed or a community moment opens by itself once, ever.
     const course = mine.find((x) => x.id === 'course');
-    const fresh = course && ((course.achievement as number) > courseSeen() || data.settings?.preview);
-    const first = fresh ? course : mine.find((x) => x.id !== 'course');
+    const trophy = mine.find((x) => x.id === 'trophy');
+    const fresh =
+      course && ((course.achievement as number) > seenId('fanfareCourseSeen') || data.settings?.preview)
+        ? course
+        : trophy && ((trophy.momentId as number) > seenId('fanfareMomentSeen') || data.settings?.preview)
+          ? trophy
+          : undefined;
+    const first = fresh || mine.find((x) => x.id !== 'course' && x.id !== 'trophy');
     if (!first) return;
     const key = (first.key || first.id) + ':' + day.ymd;
     if (!fresh && data.settings?.onceADay && seen() === key && !data.settings?.preview) return;
@@ -142,7 +149,8 @@ function autoOpen(data: FanfareData, mine: Moment[], day: LocalDay) {
         setTimeout(go, 1000);
         return;
       }
-      if (fresh) markCourseSeen(course.achievement as number);
+      if (fresh === course) markSeenId('fanfareCourseSeen', course!.achievement as number);
+      else if (fresh === trophy) markSeenId('fanfareMomentSeen', trophy!.momentId as number);
       else markSeen(key);
       openStage(first);
     };
@@ -212,12 +220,13 @@ function seen(): string {
   return user ? user.preferences()?.fanfareSeen || '' : local.get('fanfareSeen') || '';
 }
 
-function courseSeen(): number {
-  return Number(app.session.user?.preferences()?.fanfareCourseSeen) || 0;
+/** The newest course completion (fanfareCourseSeen) or community moment (fanfareMomentSeen) that already opened by itself. */
+function seenId(pref: string): number {
+  return Number(app.session.user?.preferences()?.[pref]) || 0;
 }
 
-function markCourseSeen(id: number) {
-  if (id > courseSeen()) app.session.user!.savePreferences({ fanfareCourseSeen: id });
+function markSeenId(pref: string, id: number) {
+  if (id > seenId(pref)) app.session.user!.savePreferences({ [pref]: id });
 }
 
 function markSeen(key: string) {

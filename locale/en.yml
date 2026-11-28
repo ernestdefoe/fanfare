@@ -117,8 +117,29 @@ ernestdefoe-fanfare:
       view_certificate: View certificate
       custom_title: "Happy {name}!"
       custom_title_unnamed: Happy celebrations!
+      goal_title: Goal reached!
+      milestone_members: "{count} members!"
+      milestone_discussions: "{count} discussions!"
+      milestone_posts: "{count} posts!"
+      milestone_tag: "{count} discussions in {tag}!"
 
   admin:
+    milestones:
+      heading: Milestones
+      help: "Celebrate the forum's own milestones: when a count passes the number, every member gets a trophy moment once. Now: {members} members, {discussions} discussions, {posts} posts (what everyone can see). A number the forum has already passed never fires."
+      goals_help: Reached Community Goals are celebrated the same way.
+      members: Members
+      discussions: Discussions
+      posts: Posts
+      tag: Discussions in a tag
+      pick_tag: Pick a tag
+      at: Number
+      title: Title
+      title_placeholder: "Title (empty: \"1,000 members!\")"
+      message: Message for members (optional)
+      remove: Remove this milestone
+      add: Add a milestone
+      preview: Preview the moment
     widget_title: Today's birthdays and anniversaries
     permissions:
       view_people: See today's birthdays and anniversaries

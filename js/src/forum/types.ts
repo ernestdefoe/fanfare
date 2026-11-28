@@ -51,6 +51,8 @@ export interface FanfareData {
     joined?: string;
   } | null;
   myCourses?: { id: number; title: string; url?: string | null }[];
+  /** The community's recent moments: a milestone passed, a Community Goal reached. */
+  moments?: CommunityMoment[];
   forum?: { md: string; age: number; since: string; members: number; posts: number } | null;
   occasions?: Occasion[];
   people?: {
@@ -67,6 +69,17 @@ export interface FanfareData {
   settings?: { intensity?: string; quiet?: boolean; onceADay?: boolean; preview?: boolean } | null;
   canWish?: boolean;
   wished?: string[];
+}
+
+/** A milestone the forum passed or a Community Goal reached. what: members | discussions | posts | tag (milestones). */
+export interface CommunityMoment {
+  id: number;
+  kind: 'milestone' | 'goal';
+  title: string;
+  message: string | null;
+  count: number;
+  what: string | null;
+  at: string;
 }
 
 /** A moment to celebrate today: the occasion's id and whatever its scene needs. */
@@ -91,6 +104,13 @@ export interface Moment {
   emoji?: string;
   primary?: string;
   secondary?: string;
+  /** A community moment's id, and what it was. */
+  momentId?: number;
+  kind?: string;
+  title?: string;
+  message?: string | null;
+  count?: number;
+  what?: string | null;
 }
 
 /** Everything forum-specific the stage needs, handed over by forum.js. */

@@ -459,4 +459,4 @@ export function medalSVG(years: number) {
 }
 
 export { cakeSVG } from './art-cake';
-export { gradSVG, rosetteSVG } from './art-days';
+export { gradSVG, rosetteSVG, trophySVG } from './art-days';

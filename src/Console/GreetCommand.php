@@ -4,6 +4,7 @@ namespace ErnestDefoe\Fanfare\Console;
 
 use ErnestDefoe\Fanfare\Birthday;
 use ErnestDefoe\Fanfare\Config;
+use ErnestDefoe\Fanfare\Milestones;
 use ErnestDefoe\Fanfare\Notification\DayBlueprint;
 use ErnestDefoe\Fanfare\People;
 use Flarum\Notification\NotificationSyncer;
@@ -22,10 +23,15 @@ class GreetCommand extends Command
 {
     protected $signature = 'fanfare:greet';
 
-    protected $description = 'Send Fanfare\'s birthday and anniversary greetings for today.';
+    protected $description = 'Send Fanfare\'s birthday and anniversary greetings for today, and celebrate the milestones the forum passed.';
 
-    public function handle(Config $config, People $people, NotificationSyncer $notifications, SettingsRepositoryInterface $settings): int
+    public function handle(Config $config, People $people, Milestones $milestones, NotificationSyncer $notifications, SettingsRepositoryInterface $settings): int
     {
+        // Every hour: milestones crossed since the last run.
+        if ($fired = $milestones->check()) {
+            $this->info("Celebrated $fired milestone(s).");
+        }
+
         $today = $config->today();
         $key = Config::P.'greeted';
 
