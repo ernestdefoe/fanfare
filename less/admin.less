@@ -16,17 +16,25 @@
 .FanfareOccasions-people { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--muted-color); }
 
 .FanfareMilestones-row {
-  display: grid;
-  grid-template-columns: minmax(~"min(160px, 100%)", 180px) auto 110px minmax(0, 1fr) minmax(0, 1.4fr) auto;
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   align-items: center;
-  margin-bottom: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--control-bg);
 
   > * { min-width: 0; }
+  // What and how many on one line, title and message beneath, every box one height.
+  .Select { flex: 1 1 160px; margin: 0; }
+  .Select-input, .FormControl { height: 36px; }
+  .FanfareMilestones-at { flex: 0 0 110px; }
+  > .FormControl:not(.FanfareMilestones-at) { flex: 1 1 calc(50% - 4px); }
+  > .Button { flex: none; }
 }
 .FanfareMilestones-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 @media (max-width: 767px) {
-  .FanfareMilestones-row { grid-template-columns: 1fr 1fr; padding-bottom: 8px; border-bottom: 1px solid var(--control-bg); }
+  .FanfareMilestones-row > .FormControl:not(.FanfareMilestones-at) { flex-basis: 100%; }
 }
 
 // Customize (an admin's look for an occasion)
