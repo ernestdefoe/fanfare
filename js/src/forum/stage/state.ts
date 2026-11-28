@@ -7,7 +7,9 @@ import type { FX } from './fx';
 
 export interface StageState {
   host: StageHost;
+  /** The effects the scene may use (an admin's look can quiet them), and all of them. */
   fx: FX;
+  fxAll: FX;
   root: HTMLElement;
   timers: number[];
   ticker: number;
@@ -18,6 +20,7 @@ export interface StageState {
 export const st: StageState = {
   host: null as unknown as StageHost,
   fx: null as unknown as FX,
+  fxAll: null as unknown as FX,
   root: null as unknown as HTMLElement,
   timers: [],
   ticker: 0,

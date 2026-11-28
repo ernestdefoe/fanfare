@@ -28,3 +28,21 @@
 @media (max-width: 767px) {
   .FanfareMilestones-row { grid-template-columns: 1fr 1fr; padding-bottom: 8px; border-bottom: 1px solid var(--control-bg); }
 }
+
+// Customize (an admin's look for an occasion)
+.FanfareOccasions-person, .FanfareOccasions-actions { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+.FanfareOccasions-actions { flex-wrap: nowrap; }
+.FanfareLook-customize { color: var(--control-color); }
+.FanfareLook-mark {
+  display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 600;
+  color: var(--text-color); background: var(--control-bg); border: 1px solid var(--primary-color); vertical-align: middle;
+}
+.FanfareLookModal .Form-group > .Select, .FanfareLookModal .Form-group > .Select .FormControl { width: 100%; }
+.FanfareLook-emoji { max-width: 8em; margin-top: 8px; font-size: 20px; }
+.FanfareLook-file { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px; margin-top: 8px; }
+.FanfareLook-file > * { min-width: 0; }
+.FanfareLook-upload { flex: 1 1 14em; }
+.FanfareLook-upload .helpText { margin-top: 4px; color: var(--muted-color); }
+.FanfareLook-thumb { width: 72px; height: 72px; object-fit: contain; border-radius: 8px; background: var(--control-bg); border: 1px solid var(--control-bg); }
+.FanfareLook-audio { max-width: 100%; height: 36px; }
+.FanfareLook-buttons { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }

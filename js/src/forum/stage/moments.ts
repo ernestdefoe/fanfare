@@ -33,12 +33,7 @@ export function clock(m: Moment) {
     }
 
     if (!after) {
-      const hh = Math.floor(left / 3600),
-        mm = Math.floor(left / 60) % 60,
-        ss = left % 60;
-      const digits = $('#ffDigits')!;
-      digits.textContent = (hh ? hh + ':' + String(mm).padStart(2, '0') : String(mm)) + ':' + String(ss).padStart(2, '0');
-      digits.classList.toggle('long', digits.textContent.length > 5);
+      showLeft(left);
       st.host.countdown?.(left);
     } else if (!st.root.classList.contains('midnight')) {
       st.root.classList.add('midnight');
@@ -53,6 +48,17 @@ export function clock(m: Moment) {
   clearInterval(st.ticker);
   tick();
   st.ticker = window.setInterval(tick, 1000);
+}
+
+/** The time left on the dial. An admin's look may put the greeting on other art, without the dial. */
+function showLeft(left: number) {
+  const digits = $('#ffDigits');
+  if (!digits) return;
+  const hh = Math.floor(left / 3600),
+    mm = Math.floor(left / 60) % 60,
+    ss = left % 60;
+  digits.textContent = (hh ? hh + ':' + String(mm).padStart(2, '0') : String(mm)) + ':' + String(ss).padStart(2, '0');
+  digits.classList.toggle('long', digits.textContent.length > 5);
 }
 
 /** Lunar New Year: the firecrackers pop from the bottom up, both strings at once. */

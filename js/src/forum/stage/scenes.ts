@@ -22,6 +22,10 @@ export interface Scene {
   foot: number[];
   titleHtml: string;
   footHtml: string;
+  /** An admin's look: a sound file the Play button plays instead of the tune. */
+  audio?: string;
+  /** An admin's look borrowed another occasion's centrepiece: this occasion's own words, to put on it. */
+  own?: { title: string; sub: string };
   play(): void;
   calm(): void;
 }

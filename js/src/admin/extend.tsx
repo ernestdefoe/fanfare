@@ -5,6 +5,9 @@ import type Mithril from 'mithril';
 import type AdminPage from 'flarum/admin/components/AdminPage';
 import Occasions, { type OccasionsData } from './Occasions';
 import Milestones from './Milestones';
+import CustomizeButton from './CustomizeButton';
+import Look from './models/Look';
+import extractText from 'flarum/common/utils/extractText';
 
 const NS = 'ernestdefoe-fanfare';
 const t = (key: string, params: Record<string, unknown> = {}) => app.translator.trans(`${NS}.admin.settings.${key}`, params);
@@ -17,6 +20,7 @@ export interface FanfareAdminData extends OccasionsData {
 const data = (): FanfareAdminData => (app.data.fanfareAdmin as FanfareAdminData | undefined) || {};
 
 export default [
+  new Extend.Store().add('fanfare-looks', Look),
   new Extend.Admin()
     .permission(
       () => ({
@@ -74,6 +78,7 @@ function CoursePreview(): Mithril.Component {
         <a className="Button Button--flat" href={`${app.forum.attribute('baseUrl')}/?fanfare=course`} target="_blank" rel="noopener">
           <i className="fas fa-eye" aria-hidden="true" /> {t('preview_course')}
         </a>
+        <CustomizeButton occasion="course" label={extractText(t('courses_heading'))} />
       </p>
     ),
   };

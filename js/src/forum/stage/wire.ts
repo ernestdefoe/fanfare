@@ -1,5 +1,5 @@
 import { blow, openGift } from './moments';
-import { playTune, stopTune } from './music';
+import { playFile, playTune, stopTune } from './music';
 import type { Scene } from './scenes';
 import { $, $$, lamps, later, st } from './state';
 
@@ -62,6 +62,6 @@ function wireSound(s: Scene) {
     play.dataset.lbl = play.dataset.lbl || (lbl.textContent as string);
     play.disabled = muted;
     lbl.textContent = muted ? st.host.t('sound_off') : play.dataset.lbl;
-    play.onclick = () => playTune(s.tune, play, st.host.t('playing'));
+    play.onclick = () => (s.audio ? playFile(s.audio, play, st.host.t('playing')) : playTune(s.tune, play, st.host.t('playing')));
   }
 }

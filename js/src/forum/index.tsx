@@ -149,8 +149,8 @@ function autoOpen(data: FanfareData, mine: Moment[], day: LocalDay) {
         setTimeout(go, 1000);
         return;
       }
-      if (fresh === course) markSeenId('fanfareCourseSeen', course!.achievement as number);
-      else if (fresh === trophy) markSeenId('fanfareMomentSeen', trophy!.momentId as number);
+      if (fresh && fresh === course) markSeenId('fanfareCourseSeen', course!.achievement as number);
+      else if (fresh && fresh === trophy) markSeenId('fanfareMomentSeen', trophy!.momentId as number);
       else markSeen(key);
       openStage(first);
     };
@@ -192,6 +192,7 @@ function host(): StageHost {
       (user ? user.preferences()?.fanfareEffects !== false : local.get('fanfareEffects') !== '0') &&
       !document.documentElement.classList.contains('Festoon-off'),
     festoonFalling: () => !!document.querySelector('.Festoon-fall'),
+    looks: data.looks || {},
     // One sound toast at a time: a new one replaces the last, so toggling doesn't stack them.
     alert: (message) => {
       if (state.toast) app.alerts.dismiss(state.toast);

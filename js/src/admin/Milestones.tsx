@@ -4,6 +4,7 @@ import Button from 'flarum/common/components/Button';
 import Select from 'flarum/common/components/Select';
 import type Stream from 'flarum/common/utils/Stream';
 import extractText from 'flarum/common/utils/extractText';
+import CustomizeButton from './CustomizeButton';
 
 const NS = 'ernestdefoe-fanfare';
 const t = (key: string, params: Record<string, unknown> = {}) => app.translator.trans(`${NS}.admin.milestones.${key}`, params);
@@ -44,44 +45,7 @@ export default class Milestones extends Component<MilestonesAttrs> {
           {t('help', { members: counts.members ?? 0, discussions: counts.discussions ?? 0, posts: counts.posts ?? 0 })}{' '}
           {this.attrs.data.goals ? t('goals_help') : null}
         </p>
-        {list.map((row, i) => (
-          <div className="FanfareMilestones-row" key={i}>
-            <Select value={row.metric} options={metrics} onchange={(v: string) => this.update(i, { metric: v })} />
-            {row.metric === 'tag' ? (
-              <Select
-                value={row.tag ? 't' + row.tag : ''}
-                options={{ '': tx('pick_tag'), ...tagOptions }}
-                onchange={(v: string) => this.update(i, { tag: Number(v.slice(1)) || null })}
-              />
-            ) : null}
-            <input
-              className="FormControl FanfareMilestones-at"
-              type="number"
-              min="1"
-              aria-label={tx('at')}
-              placeholder={tx('at')}
-              value={row.at}
-              oninput={(e: InputEvent) => this.update(i, { at: (e.target as HTMLInputElement).value })}
-            />
-            <input
-              className="FormControl"
-              maxlength={120}
-              aria-label={tx('title')}
-              placeholder={tx('title_placeholder')}
-              value={row.title || ''}
-              oninput={(e: InputEvent) => this.update(i, { title: (e.target as HTMLInputElement).value })}
-            />
-            <input
-              className="FormControl FanfareMilestones-message"
-              maxlength={500}
-              aria-label={tx('message')}
-              placeholder={tx('message')}
-              value={row.message || ''}
-              oninput={(e: InputEvent) => this.update(i, { message: (e.target as HTMLInputElement).value })}
-            />
-            <Button className="Button Button--icon Button--flat" icon="fas fa-trash" aria-label={tx('remove')} onclick={() => this.remove(i)} />
-          </div>
-        ))}
+        {list.map((row, i) => this.row(row, i, metrics, tagOptions))}
         <div className="FanfareMilestones-actions">
           <Button className="Button" icon="fas fa-plus" onclick={() => this.add()}>
             {t('add')}
@@ -89,7 +53,50 @@ export default class Milestones extends Component<MilestonesAttrs> {
           <a className="Button Button--flat" href={`${app.forum.attribute('baseUrl')}/?fanfare=milestone`} target="_blank" rel="noopener">
             <i className="fas fa-eye" aria-hidden="true" /> {t('preview')}
           </a>
+          <CustomizeButton occasion="trophy" label={tx('customize_label')} />
         </div>
+      </div>
+    );
+  }
+
+  /** One milestone: what to count (and in which tag), at which number, and what to say. */
+  row(row: Milestone, i: number, metrics: Record<string, string>, tagOptions: Record<string, string>) {
+    return (
+      <div className="FanfareMilestones-row" key={i}>
+        <Select value={row.metric} options={metrics} onchange={(v: string) => this.update(i, { metric: v })} />
+        {row.metric === 'tag' ? (
+          <Select
+            value={row.tag ? 't' + row.tag : ''}
+            options={{ '': tx('pick_tag'), ...tagOptions }}
+            onchange={(v: string) => this.update(i, { tag: Number(v.slice(1)) || null })}
+          />
+        ) : null}
+        <input
+          className="FormControl FanfareMilestones-at"
+          type="number"
+          min="1"
+          aria-label={tx('at')}
+          placeholder={tx('at')}
+          value={row.at}
+          oninput={(e: InputEvent) => this.update(i, { at: (e.target as HTMLInputElement).value })}
+        />
+        <input
+          className="FormControl"
+          maxlength={120}
+          aria-label={tx('title')}
+          placeholder={tx('title_placeholder')}
+          value={row.title || ''}
+          oninput={(e: InputEvent) => this.update(i, { title: (e.target as HTMLInputElement).value })}
+        />
+        <input
+          className="FormControl FanfareMilestones-message"
+          maxlength={500}
+          aria-label={tx('message')}
+          placeholder={tx('message')}
+          value={row.message || ''}
+          oninput={(e: InputEvent) => this.update(i, { message: (e.target as HTMLInputElement).value })}
+        />
+        <Button className="Button Button--icon Button--flat" icon="fas fa-trash" aria-label={tx('remove')} onclick={() => this.remove(i)} />
       </div>
     );
   }

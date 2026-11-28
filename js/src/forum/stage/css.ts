@@ -189,6 +189,18 @@ html:not(#x-hi) .FanfareStage a.PSoft { color: var(--occ-ink); text-decoration: 
 .FanfareStage.calm .TopDeco, .FanfareStage.calm .Bat { animation: none !important; transition: none !important; }
 .FanfareStage.midnight .Piece > svg { animation: ff-strike .7s ease-out; transform-origin: 50% 37%; }
 @keyframes ff-strike { 30% { transform: scale(1.06); } }
+/* an admin's look: how the piece comes in (rise is the default above), and words on other art */
+.FanfareStage.anim-pop .Piece, .FanfareStage.anim-pop.from-top .Piece { transform: translate(-50%, 0) scale(.3); opacity: 0;
+  transition: transform .8s cubic-bezier(.3,1.6,.5,1), opacity .35s, bottom .35s ease, width .35s ease; }
+.FanfareStage.anim-pop.up .Piece, .FanfareStage.anim-pop.from-top.up .Piece { transform: translate(-50%, 0) scale(1); opacity: 1; }
+.FanfareStage.anim-pop.leaving .Piece { transition: transform .5s ease-in, opacity .5s; transform: translate(-50%, 0) scale(.3); opacity: 0; }
+.FanfareStage.anim-float.up .Piece { animation: ff-float 3.2s ease-in-out 1.3s infinite alternate; }
+@keyframes ff-float { from { translate: 0 0; } to { translate: 0 -14px; } }
+.FanfareStage.anim-none .Piece, .FanfareStage.anim-none.from-top .Piece { transform: translate(-50%, 0); transition: none; }
+.FanfareStage.anim-none.leaving .Piece { transform: translate(-50%, 0); opacity: 0; transition: opacity .5s; }
+.FanfareStage.anim-none .Piece-title, .FanfareStage.anim-none .Piece-foot { transform: none; }
+.FanfareStage .t-anniv.longer { font-size: max(15px, 3.5cqw); }
+.FanfareStage .Sub.sub-look { color: var(--occ-ink); }
 .FanfareStage.calm *, .FanfareStage.calm .Stage-back { animation: none !important; transition: none !important; }
 
 #FanfareFx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1003; }

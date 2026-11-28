@@ -92,6 +92,12 @@ export function moments(data: FanfareData, day = localDay()): Moment[] {
     out.push({ id: 'forum', ...data.forum });
   }
 
+  return [...out, ...holidays(data, day)];
+}
+
+/** Today's holidays, Festoon's own days among them. */
+function holidays(data: FanfareData, day: LocalDay): Moment[] {
+  const out: Moment[] = [];
   for (const o of data.occasions || []) {
     if (o.from > day.ymd || o.to < day.ymd) continue;
 

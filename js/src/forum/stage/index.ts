@@ -11,7 +11,8 @@ import type { Moment, StageHost } from '../types';
 import CSS from './css';
 import createFX from './fx';
 import { stopTune } from './music';
-import { SCENES, type Scene } from './scenes';
+import type { Scene } from './scenes';
+import { applyText, buildScene, lookClass, lookFor, playEffect, sceneFx } from './looks';
 import { watchBottom } from './bottom';
 import { close } from './close';
 import { wire } from './wire';
@@ -39,7 +40,7 @@ function ensure() {
     if (e.key === 'Escape' && st.current) close();
   });
 
-  st.fx = createFX({
+  st.fxAll = st.fx = createFX({
     reduced: calm,
     dark: () => (document.documentElement.getAttribute('data-theme') || '').startsWith('dark'),
     scale: ({ subtle: 0.5, festive: 1, full: 1.6 } as Record<string, number>)[st.host.intensity] || 1,
@@ -56,21 +57,26 @@ function fonts() {
 function open(moment: Moment, h: StageHost) {
   st.host = h;
   ensure();
-  const make = SCENES[moment.id];
-  if (!make) return;
+  const look = lookFor(moment);
+  const s = buildScene(moment, look);
+  if (!s) return;
 
   st.timers.forEach(clearTimeout);
   st.timers = [];
   clearInterval(st.ticker);
-  st.fx.stop();
+  st.fxAll.stop();
   stopTune();
+  st.fx = sceneFx(st.fxAll, look);
 
-  const s = make(moment);
   const quiet = calm();
   st.current = moment;
 
   st.root.className =
-    'FanfareStage show occ-' + moment.id.replace(/[^a-z_]/g, '') + (s.from === 'top' ? ' from-top' : '') + (quiet ? ' calm instant' : '');
+    'FanfareStage show occ-' +
+    moment.id.replace(/[^a-z_]/g, '') +
+    (s.from === 'top' ? ' from-top' : '') +
+    lookClass(look) +
+    (quiet ? ' calm instant' : '');
   st.root.style.setProperty('--occ-btn', s.btn);
   st.root.style.setProperty('--occ-btn-ink', s.btnInk || '#fff');
   st.root.style.setProperty('--occ-ink', s.ink);
@@ -79,6 +85,7 @@ function open(moment: Moment, h: StageHost) {
   $('.Skip span')!.textContent = st.host.t('close');
   $('.TopDeco')!.innerHTML = s.deco ? s.deco() : '';
   $('.Piece')!.innerHTML = piece(s);
+  applyText(s, look);
 
   wire(s);
   st.host.onOpen?.();
@@ -89,6 +96,7 @@ function open(moment: Moment, h: StageHost) {
   } else {
     requestAnimationFrame(() => requestAnimationFrame(() => st.root.classList.add('up')));
     s.play();
+    playEffect(st.fxAll, look);
   }
 
   setTimeout(focusTitle, quiet ? 0 : 1300);

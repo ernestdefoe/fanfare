@@ -236,6 +236,32 @@ export function playTune(id: string | null, btn: HTMLElement, playingLabel: stri
   };
 }
 
+/**
+ * The admin's own sound file on the same button: only on a tap, stopped like a
+ * tune (a second tap, the mute button, closing the stage).
+ */
+export function playFile(url: string, btn: HTMLElement, playingLabel: string) {
+  if (stop) {
+    stop();
+    return;
+  }
+  const file = new Audio(url);
+  let finish: (() => void) | null = null;
+  let over = false;
+  stop = () => {
+    over = true;
+    file.pause();
+    if (finish) finish();
+    stop = null;
+  };
+  file.addEventListener('loadedmetadata', () => {
+    if (!over) finish = progress(btn, playingLabel, (Number.isFinite(file.duration) ? file.duration : 30) * 1000);
+  });
+  file.addEventListener('ended', () => stop?.());
+  // A file that can't play (gone, blocked) just leaves the button as it was.
+  file.play().catch(() => stop?.());
+}
+
 /** The music box's output: a gain into the speakers, and an echo beside it. */
 function musicBox(ctx: AudioContext) {
   const out = ctx.createGain();

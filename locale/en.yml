@@ -143,7 +143,71 @@ ernestdefoe-fanfare:
       remove: Remove this milestone
       add: Add a milestone
       preview: Preview the moment
+      customize_label: Milestones and Community Goals
     widget_title: Today's birthdays and anniversaries
+    looks:
+      customize: Customize
+      customized: Customized
+      title: "Customize: {name}"
+      title_label: Title
+      subtitle: Subtitle
+      own_text: "Empty: Fanfare's own"
+      text_help: "{name} and {forum} are replaced with the member's name and the forum's name."
+      art: Artwork
+      own_art: "Fanfare's own"
+      art_emoji: An emoji
+      art_image: A picture
+      scene_option: "Use the {name} centrepiece"
+      emoji: Emoji
+      current_image: The current picture
+      choose_image: Choose a picture
+      image_help: PNG, JPEG or WebP, 2 MB at most. It uploads as soon as you choose it.
+      animation: How it comes in
+      animation_rise: Rise from the bottom (Fanfare's own)
+      animation_pop: Pop in
+      animation_float: Rise, then float gently
+      animation_none: Appear without moving
+      effect: Effect
+      own_effect: "The occasion's own"
+      no_effect: No effects
+      effect_confetti: Confetti
+      effect_snow: Snow
+      effect_fireworks: Fireworks
+      effect_lanterns: Lanterns
+      effect_leaves: Falling leaves
+      sound: Sound
+      own_sound: "The occasion's own tune"
+      no_sound: No sound (no Play button)
+      tune_birthday: Happy Birthday
+      tune_christmas: Christmas tune
+      tune_auld: Auld Lang Syne
+      tune_chime: Chimes
+      tune_fanfare: Fanfare
+      tune_spooky: Spooky tune
+      sound_upload: A sound file
+      current_sound: The current sound
+      choose_sound: Choose a sound file
+      sound_help: MP3 or Ogg, 1 MB at most. It uploads as soon as you choose it, and plays only when a member taps Play.
+      uploading: Uploading…
+      save: Save
+      saved: The look is saved.
+      reset: "Reset to Fanfare's own"
+      reset_done: "Back to Fanfare's own look."
+      preview: Preview
+      scenes:
+        birthday: Birthday
+        anniversary: Join anniversary
+        forum: "Forum's birthday"
+        newyear: New Year
+        christmas: Christmas
+        thanksgiving: Thanksgiving
+        halloween: Halloween
+        lunar: Lunar New Year
+        diwali: Diwali
+        eidfitr: Eid
+        hanukkah: Hanukkah
+        course: Course completion
+        trophy: Milestone
     permissions:
       view_people: See today's birthdays and anniversaries
       wish: Send birthday and anniversary wishes

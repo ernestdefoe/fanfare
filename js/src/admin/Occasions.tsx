@@ -4,6 +4,8 @@ import type Stream from 'flarum/common/utils/Stream';
 import Switch from 'flarum/common/components/Switch';
 import Select from 'flarum/common/components/Select';
 import type Mithril from 'mithril';
+import extractText from 'flarum/common/utils/extractText';
+import CustomizeButton from './CustomizeButton';
 
 const NS = 'ernestdefoe-fanfare';
 const t = (key: string, params: Record<string, unknown> = {}) => app.translator.trans(`${NS}.admin.${key}`, params);
@@ -74,9 +76,12 @@ export default class Occasions extends Component<OccasionsAttrs> {
         <p className="FanfareOccasions-people">
           {t('settings.preview_people')}{' '}
           {['birthday', 'anniversary', 'forum'].map((id) => (
-            <a className="Button Button--flat" href={`${this.base}/?fanfare=${id}`} target="_blank" rel="noopener">
-              <i className="fas fa-eye" aria-hidden="true" /> {t('occasions.' + id)}
-            </a>
+            <span className="FanfareOccasions-person" key={id}>
+              <a className="Button Button--flat" href={`${this.base}/?fanfare=${id}`} target="_blank" rel="noopener">
+                <i className="fas fa-eye" aria-hidden="true" /> {t('occasions.' + id)}
+              </a>
+              <CustomizeButton occasion={id} label={extractText(t('occasions.' + id))} />
+            </span>
           ))}
         </p>
         <div className="FanfareOccasions-scroll">
@@ -134,9 +139,12 @@ export default class Occasions extends Component<OccasionsAttrs> {
           ) : null}
         </td>
         <td>
-          <a className="Button Button--flat" href={`${this.base}/?fanfare=${id}`} target="_blank" rel="noopener">
-            <i className="fas fa-eye" aria-hidden="true" /> {t('settings.preview')}
-          </a>
+          <div className="FanfareOccasions-actions">
+            <a className="Button Button--flat" href={`${this.base}/?fanfare=${id}`} target="_blank" rel="noopener">
+              <i className="fas fa-eye" aria-hidden="true" /> {t('settings.preview')}
+            </a>
+            <CustomizeButton occasion={id} label={extractText(label)} />
+          </div>
         </td>
       </tr>
     );

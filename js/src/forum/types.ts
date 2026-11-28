@@ -69,6 +69,25 @@ export interface FanfareData {
   settings?: { intensity?: string; quiet?: boolean; onceADay?: boolean; preview?: boolean } | null;
   canWish?: boolean;
   wished?: string[];
+  /** The admin's looks for what is on today, by occasion id (Festoon days: custom-<id>). */
+  looks?: Record<string, Look>;
+}
+
+/** An admin's look for one occasion. A missing key keeps Fanfare's own. */
+export interface Look {
+  title?: string;
+  subtitle?: string;
+  /** emoji | image | scene:<occasion id> */
+  art?: string;
+  emoji?: string;
+  image?: string;
+  /** pop | float | none (rise is Fanfare's own) */
+  animation?: string;
+  /** none | confetti | snow | fireworks | lanterns | leaves */
+  effect?: string;
+  /** none | upload | a tune's id */
+  sound?: string;
+  soundUrl?: string;
 }
 
 /** A milestone the forum passed or a Community Goal reached. what: members | discussions | posts | tag (milestones). */
@@ -128,6 +147,7 @@ export interface StageHost {
   setSound(on: boolean): unknown;
   effects(): boolean;
   festoonFalling(): boolean;
+  looks: Record<string, Look>;
   alert(message: string): void;
   onOpen?(): void;
   onClose?(moment: Moment): void;
