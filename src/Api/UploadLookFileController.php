@@ -28,6 +28,9 @@ class UploadLookFileController implements RequestHandlerInterface
     public const IMAGE_BYTES = 2 * 1024 * 1024;
     public const SOUND_BYTES = 1024 * 1024;
 
+    /** At most 25 megapixels: a small file can still decode to a huge image. */
+    public const IMAGE_PIXELS = 25_000_000;
+
     public function __construct(protected Looks $looks, protected ImageManager $images, protected TranslatorInterface $translator)
     {
     }
@@ -47,18 +50,20 @@ class UploadLookFileController implements RequestHandlerInterface
         $bytes = (string) $file->getStream();
 
         if ($kind === 'image') {
+            $old = $look->image_path;
             $path = $this->looks->store(Str::random(24).'.webp', $this->image($bytes));
-            $this->looks->delete($look->image_path);
             $look->image_path = $path;
             $look->art = 'image';
         } else {
+            $old = $look->sound_path;
             $path = $this->looks->store(Str::random(24).'.'.$this->sound($bytes), $bytes);
-            $this->looks->delete($look->sound_path);
             $look->sound_path = $path;
             $look->sound = 'upload';
         }
 
+        // The old file goes only once the look points at the new one.
         $look->save();
+        $this->looks->delete($old);
         $this->looks->forget();
 
         return new JsonResponse(['url' => $this->looks->url($path)], 201);
@@ -71,7 +76,9 @@ class UploadLookFileController implements RequestHandlerInterface
         $jpeg = str_starts_with($bytes, "\xFF\xD8\xFF");
         $webp = str_starts_with($bytes, 'RIFF') && substr($bytes, 8, 4) === 'WEBP';
 
-        if (strlen($bytes) > self::IMAGE_BYTES || ! ($png || $jpeg || $webp)) {
+        // The size on disk, the kind by its bytes, and the pixels before anything is decoded.
+        $size = strlen($bytes) <= self::IMAGE_BYTES && ($png || $jpeg || $webp) ? @getimagesizefromstring($bytes) : false;
+        if (! $size || $size[0] * $size[1] > self::IMAGE_PIXELS) {
             throw $this->invalid('image');
         }
 

@@ -5,9 +5,9 @@ namespace ErnestDefoe\Fanfare;
 use Flarum\Discussion\Discussion;
 use Flarum\Post\Post;
 use Flarum\Settings\SettingsRepositoryInterface;
+use Flarum\Tags\Tag;
 use Flarum\User\Guest;
 use Flarum\User\User;
-use Illuminate\Database\ConnectionInterface;
 
 /**
  * All-time milestones the admin sets ("1,000 members", "500 discussions in
@@ -27,7 +27,6 @@ class Milestones
         protected Config $config,
         protected Moments $moments,
         protected SettingsRepositoryInterface $settings,
-        protected ConnectionInterface $db,
     ) {
     }
 
@@ -59,19 +58,23 @@ class Milestones
             }
         }
 
+        $before = $seen;
         foreach ($counts as $key => $count) {
             if ($count !== null) {
                 $seen[$key] = $count;
             }
         }
-        $this->settings->set(self::SEEN, json_encode($seen));
+        // Written only when a count moved: a quiet forum doesn't rewrite settings every hour.
+        if ($seen !== $before) {
+            $this->settings->set(self::SEEN, json_encode($seen));
+        }
 
         return $fired;
     }
 
     protected function tagName(?int $tag): string
     {
-        return $tag ? (string) $this->db->table('tags')->where('id', $tag)->value('name') : '';
+        return $tag && $this->config->tags() ? (string) Tag::query()->whereKey($tag)->value('name') : '';
     }
 
     /** What anyone can see: confirmed members, and discussions and posts a guest could read. Null when the tag metric has no Tags. */
@@ -84,9 +87,7 @@ class Milestones
             'discussions' => Discussion::query()->whereVisibleTo($guest)->count(),
             'posts' => Post::query()->whereVisibleTo($guest)->where('type', 'comment')->count(),
             'tag' => $this->config->tags() && $tag
-                ? Discussion::query()->whereVisibleTo($guest)
-                    ->whereIn('discussions.id', $this->db->table('discussion_tag')->where('tag_id', $tag)->select('discussion_id'))
-                    ->count()
+                ? Discussion::query()->whereVisibleTo($guest)->whereHas('tags', fn ($q) => $q->whereKey($tag))->count()
                 : null,
             default => null,
         };
