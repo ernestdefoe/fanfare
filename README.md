@@ -34,7 +34,7 @@ Everyone also sees **Today's birthdays** and anniversaries in the sidebar (a str
 - **Nothing ever plays by itself.** Tunes play when the member taps ♪ Play, and turning sound off is remembered on every device.
 - **Members who prefer reduced motion** get the centrepiece standing still, already lit, with no confetti.
 - **Skippable**: Close or Esc, any time.
-- **Light on normal days**: forum.js is about 5 KB gzipped. The centrepieces, effects and tunes (about 22 KB gzipped) are one script added only on a day with a moment. The two display fonts ship with the extension, so no font service is called.
+- **Light on normal days**: forum.js is about 7 KB gzipped. The centrepieces, effects and tunes (about 28 KB gzipped) are one script added only on a day with a moment. The two display fonts ship with the extension, so no font service is called.
 
 ## Birthdays and privacy
 
@@ -45,6 +45,14 @@ If [Birthdays by datlechin](https://github.com/datlechin/flarum-birthdays) is in
 ## With Festoon
 
 If [Festoon](https://github.com/ernestdefoe/festoon) is installed, Fanfare takes holiday dates from it, so the two always agree. Festoon's falling snow or leaves keep falling and Fanfare doesn't add its own. A member who turned Festoon's decorations off doesn't get Fanfare's effects either.
+
+## With Syllabus, Community Goals and Rosette
+
+- **[Syllabus](https://github.com/ernestdefoe/syllabus)**: a member who completes a course gets a graduation moment, and others can congratulate them.
+- **[Community Goals](https://github.com/ernestdefoe/community-goals)** 1.1 or newer: when a goal is reached, every member who can see it gets a trophy moment. The forum's own milestones ("1,000 members") get one too, with or without it.
+- **[Rosette](https://github.com/ernestdefoe/rosette)**: when a contest's results are final, its 1st, 2nd and 3rd places and its award winners get a podium moment with their medal. Other members see them under **Contest winners** with a **Congratulate** button. Only contests guests can see are celebrated.
+
+Every moment can be made your own with **Customize** in the settings: your own greeting, artwork, animation, effect and sound.
 
 ## Settings
 
