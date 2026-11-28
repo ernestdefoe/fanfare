@@ -32,6 +32,22 @@ export interface CourseCompletion {
   url?: string | null;
 }
 
+/** A Rosette contest award: a category award (best: the criterion's name) or an honorable mention (label). */
+export interface ContestAward {
+  best?: string;
+  label?: string;
+}
+
+/** A contest someone placed in (1 to 3) or won an award in lately: Rosette. url: the contest's discussion. */
+export interface ContestWin {
+  id: number;
+  user: number;
+  title: string;
+  place: number | null;
+  awards: ContestAward[];
+  url: string | null;
+}
+
 export interface Occasion {
   id: string;
   from: string;
@@ -51,6 +67,7 @@ export interface FanfareData {
     joined?: string;
   } | null;
   myCourses?: { id: number; title: string; url?: string | null }[];
+  myContests?: Omit<ContestWin, 'user'>[];
   /** The community's recent moments: a milestone passed, a Community Goal reached. */
   moments?: CommunityMoment[];
   forum?: { md: string; age: number; since: string; members: number; posts: number } | null;
@@ -63,6 +80,11 @@ export interface FanfareData {
   } | null;
   courses?: {
     list: CourseCompletion[];
+    users: Record<number, PersonUser>;
+    more: number;
+  } | null;
+  contests?: {
+    list: ContestWin[];
     users: Record<number, PersonUser>;
     more: number;
   } | null;
@@ -108,6 +130,9 @@ export interface Moment {
   achievement?: number;
   course?: string;
   url?: string | null;
+  /** A contest win: the place (1 to 3, or null for an award only) and the awards. */
+  place?: number | null;
+  awards?: ContestAward[];
   wishedBy?: string[];
   wishedCount?: number;
   years?: number;

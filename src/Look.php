@@ -29,7 +29,7 @@ class Look extends AbstractModel
     public const SOUNDS = ['', 'none', 'upload', ...self::TUNES];
 
     /** The moments a look can be for, beside the holidays and Festoon days. */
-    public const PEOPLE = ['birthday', 'anniversary', 'forum', 'course', 'trophy'];
+    public const PEOPLE = ['birthday', 'anniversary', 'forum', 'course', 'contest', 'trophy'];
 
     protected $table = 'fanfare_looks';
 

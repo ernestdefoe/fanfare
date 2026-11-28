@@ -84,6 +84,10 @@ export default `
 @keyframes ff-toss { 0% { transform: none; } 45% { transform: translateY(-120px) rotate(-14deg); } 75% { transform: translateY(8px) rotate(3deg); } 100% { transform: none; } }
 .FanfareStage .Tassel { transform-box: view-box; transform-origin: 300px 191px; animation: ff-sway 3.2s ease-in-out infinite alternate; }
 @keyframes ff-sway { from { transform: rotate(-2deg); } to { transform: rotate(3deg); } }
+/* a contest won: the medal swings on its ribbon */
+.FanfareStage .Medal { transform-box: view-box; transform-origin: 300px 0px; }
+.FanfareStage .Medal.swing { animation: ff-swing 1.8s cubic-bezier(.3,.6,.4,1) both; }
+@keyframes ff-swing { 0% { transform: none; } 25% { transform: rotate(7deg); } 50% { transform: rotate(-5deg); } 75% { transform: rotate(2deg); } 100% { transform: none; } }
 /* the certificate link: theme link colors never reach it */
 html:not(#x-hi) .FanfareStage a.PSoft { color: var(--occ-ink); text-decoration: none; }
 /* on a phone the certificate link is its icon alone, so the row stays on the plaque */

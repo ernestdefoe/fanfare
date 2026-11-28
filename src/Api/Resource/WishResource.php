@@ -5,6 +5,7 @@ namespace ErnestDefoe\Fanfare\Api\Resource;
 use ErnestDefoe\Fanfare\Achievement;
 use ErnestDefoe\Fanfare\Birthday;
 use ErnestDefoe\Fanfare\Config;
+use ErnestDefoe\Fanfare\Contests;
 use ErnestDefoe\Fanfare\Courses;
 use ErnestDefoe\Fanfare\Notification\WishBlueprint;
 use ErnestDefoe\Fanfare\People;
@@ -22,8 +23,9 @@ use Tobyz\JsonApiServer\Context as OriginalContext;
 /**
  * Wishes (type `fanfare-wishes`): one tap from the widget, create only.
  * {kind, userId, achievementId?}. Only for someone whose day it is (around
- * today, as the widget shows) and who shows it, or who finished a course lately
- * that the actor can see; once per pair, occasion and year (and course). A
+ * today, as the widget shows) and who shows it, or who finished a course or won a
+ * contest lately that the actor can see; once per pair, occasion and year
+ * (and course or contest). A
  * second wish answers like the first and sends nothing.
  *
  * @extends AbstractDatabaseResource<Wish>
@@ -34,6 +36,7 @@ class WishResource extends AbstractDatabaseResource
         protected Config $config,
         protected People $people,
         protected Courses $courses,
+        protected Contests $contests,
         protected NotificationSyncer $notifications,
         protected TranslatorInterface $translator,
     ) {
@@ -71,7 +74,7 @@ class WishResource extends AbstractDatabaseResource
                 ->requiredOnCreate()
                 ->writableOnCreate()
                 ->property('to_user_id'),
-            // The course completion a Congratulate is for.
+            // The course completion or contest win a Congratulate is for.
             Schema\Integer::make('achievementId')
                 ->nullable()
                 ->writableOnCreate()
@@ -115,8 +118,8 @@ class WishResource extends AbstractDatabaseResource
      */
     protected function celebrated(User $to, string $kind, int $ref, User $actor): array
     {
-        if ($kind === Achievement::COURSE) {
-            $achievement = $this->courses->congratulable($actor, $to, $ref);
+        if ($kind === Achievement::COURSE || $kind === Achievement::CONTEST) {
+            $achievement = ($kind === Achievement::COURSE ? $this->courses : $this->contests)->congratulable($actor, $to, $ref);
 
             return $achievement ? [(int) $achievement->created_at->format('Y'), $achievement] : [null, null];
         }

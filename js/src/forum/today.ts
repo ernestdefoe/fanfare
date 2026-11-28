@@ -44,6 +44,7 @@ const EMOJI: Record<string, string> = {
   thanksgiving: '🍂',
   thanksgiving_ca: '🍂',
   course: '🎓',
+  contest: '🥇',
   trophy: '🏆',
 };
 
@@ -52,7 +53,7 @@ export const emoji = (moment: Moment): string => (moment.id === 'custom' && mome
 
 /**
  * The moments for this member today, most personal first: a course they just
- * completed, the community's newest milestone or reached goal, their birthday, their join anniversary, the forum's birthday,
+ * completed, a contest they won, the community's newest milestone or reached goal, their birthday, their join anniversary, the forum's birthday,
  * then the holidays (Festoon's own days among them).
  */
 export function moments(data: FanfareData, day = localDay()): Moment[] {
@@ -63,6 +64,20 @@ export function moments(data: FanfareData, day = localDay()): Moment[] {
   const course = (data.myCourses || [])[0];
   if (course) {
     out.push({ id: 'course', key: 'course:' + course.id, achievement: course.id, course: course.title, url: course.url });
+  }
+
+  // A contest won lately: the newest.
+  const contest = (data.myContests || [])[0];
+  if (contest) {
+    out.push({
+      id: 'contest',
+      key: 'contest:' + contest.id,
+      achievement: contest.id,
+      title: contest.title,
+      place: contest.place,
+      awards: contest.awards,
+      url: contest.url,
+    });
   }
 
   // The community's newest moment: a milestone passed, a Community Goal reached.

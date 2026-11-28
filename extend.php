@@ -4,9 +4,9 @@
  * Fanfare for Flarum 2: the forum marks the moment. Free and MIT licensed.
  *
  * Member birthdays and join anniversaries, the forum's own birthday, the
- * year's holidays, Festoon's own days and Syllabus course completions, each
- * with a big centrepiece that rises onto the screen, a tune to tap and play,
- * and one-click wishes. On a normal day the page carries nothing; the
+ * year's holidays, Festoon's own days, Syllabus course completions and Rosette
+ * contest winners, each with a big centrepiece that rises onto the screen, a
+ * tune to tap and play, and one-click wishes. On a normal day the page carries nothing; the
  * centrepieces are one script added only on a day with a moment.
  */
 
@@ -23,6 +23,7 @@ use ErnestDefoe\Fanfare\Extend\With;
 use ErnestDefoe\Fanfare\Gdpr\FanfareData;
 use ErnestDefoe\Fanfare\Listener\CelebrateGoal;
 use ErnestDefoe\Fanfare\Listener\ForgetCourseList;
+use ErnestDefoe\Fanfare\Listener\QueueContestCelebration;
 use ErnestDefoe\Fanfare\Listener\RecordCourseCompletion;
 use ErnestDefoe\Fanfare\Notification\DayBlueprint;
 use ErnestDefoe\Fanfare\Notification\WishBlueprint;
@@ -73,7 +74,8 @@ return [
         ->default('ernestdefoe-fanfare.once_a_day', true)
         ->default('ernestdefoe-fanfare.milestones', false)
         ->default('ernestdefoe-fanfare.courses', true)
-        ->default('ernestdefoe-fanfare.courses_public', true),
+        ->default('ernestdefoe-fanfare.courses_public', true)
+        ->default('ernestdefoe-fanfare.contests', true),
 
     // A member's own switches. Sound defaults on so ♪ Play works; nothing ever
     // plays without a tap, and turning it off is remembered on every device.
@@ -110,6 +112,11 @@ return [
             new With('goals'),
             // A goal reached: a trophy moment for every member who can see it.
             (new Extend\Event())->listen(\ErnestDefoe\CommunityGoals\Event\GoalReached::class, CelebrateGoal::class),
+        ])
+        ->whenExtensionEnabled('ernestdefoe-rosette', fn () => [
+            new With('rosette'),
+            // A contest's places are final: its podium and award winners are celebrated.
+            (new Extend\Event())->listen(\ErnestDefoe\Rosette\Event\ContestFinalized::class, QueueContestCelebration::class),
         ])
         ->whenExtensionEnabled('flarum-tags', fn () => [new With('tags')])
         ->whenExtensionEnabled('ernestdefoe-festoon', fn () => [new With('festoon')])

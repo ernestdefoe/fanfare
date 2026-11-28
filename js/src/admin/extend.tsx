@@ -15,6 +15,7 @@ const t = (key: string, params: Record<string, unknown> = {}) => app.translator.
 export interface FanfareAdminData extends OccasionsData {
   datlechin?: boolean;
   syllabus?: boolean;
+  rosette?: boolean;
 }
 
 const data = (): FanfareAdminData => (app.data.fanfareAdmin as FanfareAdminData | undefined) || {};
@@ -50,6 +51,11 @@ export default [
       77
     )
     .customSetting(() => (data().syllabus ? m(CoursePreview) : null), 76)
+    // Contest winners: only while Rosette is enabled.
+    .customSetting(() => (data().rosette ? <h3 className="FanfareAdmin-heading">{t('contests_heading')}</h3> : null), 75)
+    .customSetting(() => (data().rosette ? <p className="helpText">{t('contests_help')}</p> : null), 74)
+    .setting(() => (data().rosette ? { setting: `${NS}.contests`, type: 'boolean', label: t('contests') } : null), 73.5)
+    .customSetting(() => (data().rosette ? m(ContestPreview) : null), 73)
     // All-time milestones; reached Community Goals are celebrated too, when it's installed.
     .customSetting(function (this: AdminPage) {
       return <Milestones setting={this.setting(`${NS}.community_milestones`)} data={data()} />;
@@ -71,15 +77,19 @@ export default [
     .setting(() => ({ setting: `${NS}.timezone`, type: 'text', label: t('timezone'), help: t('timezone_help'), placeholder: data().timezone }), 64),
 ];
 
-function CoursePreview(): Mithril.Component {
+/** Preview and Customize for a moment that comes from another extension: a course completion, a contest win. */
+function preview(occasion: string, label: string, heading: string): Mithril.Component {
   return {
     view: () => (
       <p className="FanfareOccasions-people">
-        <a className="Button Button--flat" href={`${app.forum.attribute('baseUrl')}/?fanfare=course`} target="_blank" rel="noopener">
-          <i className="fas fa-eye" aria-hidden="true" /> {t('preview_course')}
+        <a className="Button Button--flat" href={`${app.forum.attribute('baseUrl')}/?fanfare=${occasion}`} target="_blank" rel="noopener">
+          <i className="fas fa-eye" aria-hidden="true" /> {t(label)}
         </a>
-        <CustomizeButton occasion="course" label={extractText(t('courses_heading'))} />
+        <CustomizeButton occasion={occasion} label={extractText(t(heading))} />
       </p>
     ),
   };
 }
+
+const CoursePreview = preview('course', 'preview_course', 'courses_heading');
+const ContestPreview = preview('contest', 'preview_contest', 'contests_heading');

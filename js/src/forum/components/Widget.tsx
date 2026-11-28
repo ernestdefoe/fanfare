@@ -8,13 +8,16 @@ import { peopleToday } from '../today';
 import { t } from '../util';
 import { claim, release, hosted } from '../hosts';
 import { close, isClosed } from '../dismiss';
-import type { AnniversaryPerson, BirthdayPerson, CourseCompletion, FanfareData, PersonUser } from '../types';
+import type { AnniversaryPerson, BirthdayPerson, ContestWin, CourseCompletion, FanfareData, PersonUser } from '../types';
 
 export interface WidgetAttrs extends ComponentAttrs {
   host: string;
 }
 
-type Kind = 'birthday' | 'anniversary' | 'course';
+type Kind = 'birthday' | 'anniversary' | 'course' | 'contest';
+
+/** A Congratulate (for an achievement) rather than a Wish (for a day). */
+const achieved = (kind: Kind) => kind === 'course' || kind === 'contest';
 
 /** A birthday or an anniversary today. */
 type Person = Partial<BirthdayPerson & AnniversaryPerson> & { id: number };
@@ -23,7 +26,7 @@ const fanfare = () => app.data.fanfare as FanfareData;
 
 /**
  * Today's birthdays and join anniversaries, and who finished a course lately,
- * with a one-tap wish (Congratulate, for a course).
+ * and who won a contest, with a one-tap wish (Congratulate, for a course or a contest).
  *
  * host: 'sidebar' (the index sidebar), 'strip' (chips above the discussion
  * list: on phones, and on wide screens whenever the sidebar copy isn't
@@ -85,8 +88,14 @@ export default class Widget extends Component<WidgetAttrs> {
     const strip = this.attrs.host === 'strip';
 
     const courses = data.courses?.list || [];
+    const contests = data.contests?.list || [];
 
-    if ((!today.birthdays.length && !today.anniversaries.length && !courses.length) || (this.fallback() && hosted()) || isClosed(data)) return null;
+    if (
+      (!today.birthdays.length && !today.anniversaries.length && !courses.length && !contests.length) ||
+      (this.fallback() && hosted()) ||
+      isClosed(data)
+    )
+      return null;
 
     return (
       <section
@@ -107,10 +116,11 @@ export default class Widget extends Component<WidgetAttrs> {
     );
   }
 
-  /** The widget's groups: today's birthdays, anniversaries and course completions. */
+  /** The widget's groups: today's birthdays, anniversaries, course completions and contest winners. */
   groups(data: FanfareData, strip: boolean): Mithril.Children {
     const today = peopleToday(data);
     const courses = data.courses?.list || [];
+    const contests = data.contests?.list || [];
 
     return [
       today.birthdays.length
@@ -130,6 +140,14 @@ export default class Widget extends Component<WidgetAttrs> {
             t('widget.courses'),
             courses.map((c) => this.courseRow(c, strip)),
             more(data.courses!.more, strip)
+          )
+        : null,
+      contests.length
+        ? group(
+            '🏆',
+            t('widget.contests'),
+            contests.map((c) => this.contestRow(c, strip)),
+            more(data.contests!.more, strip)
           )
         : null,
     ];
@@ -186,16 +204,43 @@ export default class Widget extends Component<WidgetAttrs> {
     );
   }
 
-  /** ref: the course completion a Congratulate is for. */
+  /** Who placed in or won an award in a contest: "1st place · Winter Jam", linking to the contest. */
+  contestRow(c: ContestWin, strip: boolean) {
+    const u = fanfare().contests!.users[c.user];
+    if (!u) return null;
+    const award = c.awards[0];
+    const what = c.place ? t('widget.place_' + c.place) : award?.best ? t('widget.best', { name: award.best }) : award?.label || '';
+
+    return (
+      <div className="FanfareWidget-row" key={'contest' + c.id}>
+        <span className="FanfareWidget-person">
+          <Link href={app.route('user', { username: u.slug })}>{avatar(u)}</Link>
+          <span className="FanfareWidget-who">
+            <Link href={app.route('user', { username: u.slug })} className="FanfareWidget-name">
+              {u.name}
+            </Link>
+            {strip ? null : (
+              <a href={c.url || undefined} className="FanfareWidget-sub FanfareWidget-course">
+                {what} · {c.title}
+              </a>
+            )}
+          </span>
+        </span>
+        {this.wishButton(c.user, 'contest', u.name, c.id)}
+      </div>
+    );
+  }
+
+  /** ref: the course completion or contest win a Congratulate is for. */
   wishButton(id: number, kind: Kind, name: string | undefined, ref?: number) {
     const data = fanfare();
     if (!data.canWish || Number(app.session.user?.id()) === id) return null;
-    const key = kind + ':' + (kind === 'course' ? ref : id);
+    const key = kind + ':' + (achieved(kind) ? ref : id);
 
     if ((data.wished || []).includes(key)) {
       return (
         <span className="FanfareWidget-wished">
-          <i className="fas fa-check" aria-hidden="true" /> {t(kind === 'course' ? 'widget.congratulated' : 'widget.wished')}
+          <i className="fas fa-check" aria-hidden="true" /> {t(achieved(kind) ? 'widget.congratulated' : 'widget.wished')}
         </span>
       );
     }
@@ -204,11 +249,11 @@ export default class Widget extends Component<WidgetAttrs> {
       <button
         type="button"
         className="Button Button--flat FanfareWidget-wish"
-        aria-label={t(kind === 'course' ? 'widget.congratulate_label' : 'widget.wish_label', { name })}
+        aria-label={t(achieved(kind) ? 'widget.congratulate_label' : 'widget.wish_label', { name })}
         disabled={this.busy}
         onclick={() => this.wish(id, kind, name, ref, key)}
       >
-        🎉 {t(kind === 'course' ? 'widget.congratulate' : 'widget.wish')}
+        🎉 {t(achieved(kind) ? 'widget.congratulate' : 'widget.wish')}
       </button>
     );
   }
@@ -224,7 +269,7 @@ export default class Widget extends Component<WidgetAttrs> {
       .then(() => {
         const data = fanfare();
         data.wished = [...(data.wished || []), key];
-        app.alerts.show({ type: 'success' }, t(kind === 'course' ? 'widget.congratulate_sent' : 'widget.wish_sent', { name }));
+        app.alerts.show({ type: 'success' }, t(achieved(kind) ? 'widget.congratulate_sent' : 'widget.wish_sent', { name }));
       })
       .finally(() => {
         this.busy = false;

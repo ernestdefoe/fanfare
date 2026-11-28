@@ -23,7 +23,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class Wish extends AbstractModel
 {
-    public const KINDS = ['birthday', 'anniversary', Achievement::COURSE];
+    public const KINDS = ['birthday', 'anniversary', Achievement::COURSE, Achievement::CONTEST];
 
     protected $table = 'fanfare_wishes';
 

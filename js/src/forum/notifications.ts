@@ -10,7 +10,7 @@ interface FanfareContent {
   years?: number;
 }
 
-/** "Mira wished you a happy birthday", or congratulated you on a course. Links to Mira's profile. */
+/** "Mira wished you a happy birthday", or congratulated you on a course or a contest. Links to Mira's profile. */
 export class WishNotification extends Notification {
   icon() {
     return 'fas fa-gift';
@@ -28,6 +28,7 @@ export class WishNotification extends Notification {
     const from = n.fromUser();
     const username = from ? (from as User).displayName() : '';
     if (data.kind === 'course') return t('notifications.wish_course', { username, course: data.title || '' });
+    if (data.kind === 'contest') return t('notifications.wish_contest', { username, contest: data.title || '' });
     return t('notifications.wish_' + (data.kind === 'anniversary' ? 'anniversary' : 'birthday'), { username });
   }
 

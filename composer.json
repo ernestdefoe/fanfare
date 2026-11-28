@@ -39,7 +39,8 @@
         "ernestdefoe/syllabus": "Celebrate members who complete a course",
         "ernestdefoe/festoon": "Holiday dates from Festoon, and your own Festoon days celebrated too",
         "datlechin/flarum-birthdays": "Use its birthday field and privacy choices",
-        "ernestdefoe/community-goals": "Celebrate every member when a Community Goal is reached"
+        "ernestdefoe/community-goals": "Celebrate every member when a Community Goal is reached",
+        "ernestdefoe/rosette": "Celebrate the podium and award winners of Rosette contests and game jams"
     },
     "conflict": {
         "ernestdefoe/community-goals": "<1.1"
@@ -72,7 +73,8 @@
                 "ernestdefoe/bespoke",
                 "fof/forum-widgets-core",
                 "ernestdefoe/community-goals",
-                "flarum/tags"
+                "flarum/tags",
+                "ernestdefoe/rosette"
             ]
         }
     },
@@ -80,6 +82,7 @@
         "datlechin/flarum-birthdays": "^3.0",
         "ernestdefoe/community-goals": "^1.1",
         "ernestdefoe/festoon": "^1.3",
+        "ernestdefoe/rosette": "^1.0",
         "ernestdefoe/syllabus": "^1.4",
         "flarum/gdpr": "^2.0",
         "flarum/phpstan": "^2.0",

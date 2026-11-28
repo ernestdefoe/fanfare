@@ -28,6 +28,7 @@ const SCENES = [
   'eidfitr',
   'hanukkah',
   'course',
+  'contest',
   'trophy',
 ];
 const SAME: Record<string, string> = { eidadha: 'eidfitr', thanksgiving_ca: 'thanksgiving' };

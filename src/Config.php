@@ -23,6 +23,7 @@ class Config
     public const TIMEZONE = self::P.'timezone';
     public const COURSES = self::P.'courses';
     public const COURSES_PUBLIC = self::P.'courses_public';
+    public const CONTESTS = self::P.'contests';
     public const COMMUNITY_MILESTONES = self::P.'community_milestones';
 
     public const INTENSITIES = ['subtle', 'festive', 'full'];
@@ -77,6 +78,17 @@ class Config
     public function coursesPublic(): bool
     {
         return (bool) $this->settings->get(self::COURSES_PUBLIC);
+    }
+
+    public function rosette(): bool
+    {
+        return $this->with('rosette');
+    }
+
+    /** Contest winners are celebrated: Rosette is on and the admin hasn't turned them off. */
+    public function contests(): bool
+    {
+        return $this->rosette() && (bool) $this->settings->get(self::CONTESTS);
     }
 
     public function goals(): bool

@@ -42,7 +42,7 @@ app.initializers.add('ernestdefoe-fanfare', () => {
   const today = peopleToday(data, day);
   badges(today, mine);
 
-  if (today.birthdays.length || today.anniversaries.length || data.courses?.list.length) {
+  if (today.birthdays.length || today.anniversaries.length || data.courses?.list.length || data.contests?.list.length) {
     registerHosts(app, (host) => <Widget host={host} />);
     extend(IndexSidebar.prototype, 'items', (items) => items.add('fanfare', <Widget host="sidebar" />, -20));
     extend(IndexPage.prototype, 'contentItems', (items) => items.add('fanfare', <Widget host="strip" />, 110));
@@ -126,12 +126,15 @@ function newYearCountdown(moment: Moment) {
 
 /**
  * First visit of the day: the moment opens by itself (once, unless the admin wants it every time).
- * A course completion or a community moment opens by itself once, ever; afterwards it waits behind the header button.
+ * A course completion, a contest win or a community moment opens by itself once, ever; afterwards it waits behind the header button.
  */
 function autoOpen(data: FanfareData, mine: Moment[], day: LocalDay) {
   setTimeout(() => {
-    // A course completed or a community moment opens by itself once, ever.
-    const course = mine.find((x) => x.id === 'course');
+    // A course completed, a contest won or a community moment opens by itself once, ever.
+    // Courses and contests share one table, so one preference holds the newest that opened.
+    const course = mine
+      .filter((x) => x.id === 'course' || x.id === 'contest')
+      .sort((a, b) => (b.achievement as number) - (a.achievement as number))[0];
     const trophy = mine.find((x) => x.id === 'trophy');
     const fresh =
       course && ((course.achievement as number) > seenId('fanfareCourseSeen') || data.settings?.preview)
@@ -139,7 +142,7 @@ function autoOpen(data: FanfareData, mine: Moment[], day: LocalDay) {
         : trophy && ((trophy.momentId as number) > seenId('fanfareMomentSeen') || data.settings?.preview)
           ? trophy
           : undefined;
-    const first = fresh || mine.find((x) => x.id !== 'course' && x.id !== 'trophy');
+    const first = fresh || mine.find((x) => x.id !== 'course' && x.id !== 'contest' && x.id !== 'trophy');
     if (!first) return;
     const key = (first.key || first.id) + ':' + day.ymd;
     if (!fresh && data.settings?.onceADay && seen() === key && !data.settings?.preview) return;

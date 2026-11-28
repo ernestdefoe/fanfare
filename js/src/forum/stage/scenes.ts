@@ -275,6 +275,35 @@ export const SCENES: Record<string, (m: Moment) => Scene> = {
       lamps().forEach((l) => l.classList.add('lit'));
     },
   }),
+  // A Rosette contest won: the place (1st to 3rd) or the award, and the contest's name.
+  contest: (m) => {
+    const contest = m.title || st.host.t('contest_sample');
+    const award = (m.awards || [])[0];
+    const awardName = award?.best ? st.host.t('contest_best', { name: award.best }) : award?.label || '';
+    const sub = m.place ? st.host.t('contest_place_' + m.place, { contest }) : st.host.t('contest_award', { award: awardName, contest });
+    const title = st.host.t('contest_title', { name: st.host.name });
+    return {
+      tune: 'fanfare',
+      btn: '#2d4a7a',
+      ink: '#24365c',
+      spot: 'rgba(255,214,110,.5)',
+      svg: () => A.podiumSVG(m.place || null),
+      title: [0, 0, 0, 0],
+      foot: [72.6, 12, 76, 25.5],
+      titleHtml: '',
+      footHtml: `<h2 class="Script t-anniv${long(title)}" id="ffTitle" tabindex="-1">${esc(title)}</h2>
+        <p class="Sub sub-anniv">${esc(sub)}</p>
+        <div class="Acts">${playBtn('play_fanfare')}${m.url ? `<a class="PSoft Cert" href="${esc(safeUrl(m.url))}" aria-label="${t('view_results')}" title="${t('view_results')}"><i class="fas fa-trophy" aria-hidden="true"></i><span class="lbl"> ${t('view_results')}</span></a>` : ''}${muteBtn()}</div>`,
+      play() {
+        st.fx.confetti(220, ['#ffd36b', '#2d4a7a', '#ffffff', '#c2385f']);
+        later(() => $('.Piece .Medal')?.classList.add('swing'), 700);
+        later(() => lamps().forEach((l) => l.classList.add('lit')), 1300);
+      },
+      calm() {
+        lamps().forEach((l) => l.classList.add('lit'));
+      },
+    };
+  },
   // The community's moment: a milestone the forum passed, or a Community Goal reached.
   trophy: (m) => {
     const count = new Intl.NumberFormat(st.host.locale).format(m.count || 0);

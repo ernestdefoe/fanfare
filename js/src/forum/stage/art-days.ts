@@ -1,4 +1,4 @@
-/* Centrepieces for days that come from other extensions or the community: a Syllabus course completed, a Festoon day of the admin's own, a milestone or a Community Goal. viewBox 600 x 700. */
+/* Centrepieces for days that come from other extensions or the community: a Syllabus course completed, a Rosette contest won, a Festoon day of the admin's own, a milestone or a Community Goal. viewBox 600 x 700. */
 import { nr, DEFS, GOLD_STOPS } from './art';
 
 /* A course completed: a mortarboard over a rolled diploma tied with a ribbon, and a plaque */
@@ -87,4 +87,51 @@ export function trophySVG(label: string) {
     <rect x="196" y="440" width="208" height="26" rx="6" fill="#6b4a10"/>
     ${sparkle(110, 110, 1, 0)}${sparkle(500, 130, 1.2, -0.6)}${sparkle(510, 380, 0.8, -1.1)}${sparkle(90, 360, 0.7, -0.3)}
     <rect x="60" y="500" width="480" height="192" rx="26" fill="url(#ff-tplaque)" stroke="url(#ff-cup)" stroke-width="4"/></svg>`;
+}
+
+/* A contest won: a medal in the place's metal (gold, silver, bronze; violet with a star for an award) over a podium with the member's step lit, and a plaque */
+export function podiumSVG(place: number | null) {
+  const metals: Record<number, [string, string, string]> = {
+    1: ['#fff0b0', '#e9b949', '#a8761d'],
+    2: ['#ffffff', '#c9d1dc', '#7d8796'],
+    3: ['#ffd9b8', '#cd8a4f', '#7c4a22'],
+  };
+  const [hi, mid, lo] = (place && metals[place]) || ['#efe3ff', '#a77bf3', '#5b34a8'];
+  const sparkle = (x: number, y: number, s: number, d: number) =>
+    `<path class="twk" style="animation-delay:${d}s" d="M${x} ${y - 12 * s} Q${x + 2 * s} ${y - 2 * s} ${x + 12 * s} ${y} Q${x + 2 * s} ${y + 2 * s} ${x} ${y + 12 * s} Q${x - 2 * s} ${y + 2 * s} ${x - 12 * s} ${y} Q${x - 2 * s} ${y - 2 * s} ${x} ${y - 12 * s}Z" fill="#fff3c4"/>`;
+  const star = Array.from({ length: 10 }, (_, i) => {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5,
+      r = i % 2 ? 26 : 62;
+    return `${nr(300 + Math.cos(a) * r)},${nr(206 + Math.sin(a) * r)}`;
+  }).join(' ');
+  // 2nd on the left, 1st in the middle, 3rd on the right.
+  const steps: [number, number, number, number][] = [
+    [2, 100, 392, 130],
+    [1, 230, 350, 140],
+    [3, 370, 420, 130],
+  ];
+  const podium = steps
+    .map(([n, x, y, w]) => {
+      const own = n === place;
+      return `<rect x="${x}" y="${y}" width="${w}" height="${478 - y}" rx="6" fill="${own ? 'url(#ff-step)' : '#e4e9f2'}" stroke="${own ? lo : '#c3cbd8'}" stroke-width="3"/>
+      <text x="${x + w / 2}" y="${y + 50}" text-anchor="middle" font-family="Georgia, serif" font-weight="800" font-size="40" fill="${own ? '#ffffff' : '#9aa5b6'}">${n}</text>`;
+    })
+    .join('');
+  return `<svg viewBox="0 0 600 700"><defs>${DEFS}
+      <linearGradient id="ff-metal" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="${hi}"/><stop offset=".45" stop-color="${mid}"/><stop offset="1" stop-color="${lo}"/></linearGradient>
+      <linearGradient id="ff-step" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${mid}"/><stop offset="1" stop-color="${lo}"/></linearGradient>
+      <linearGradient id="ff-pplaque" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f1f4fa"/></linearGradient></defs>
+    <circle cx="300" cy="240" r="230" fill="${mid}" opacity=".25" filter="url(#ff-blur)"/>
+    ${podium}
+    <rect x="80" y="476" width="440" height="14" rx="4" fill="#9aa5b6"/>
+    <g class="Medal">
+      <path d="M232 0 L286 120 L314 120 L262 0Z" fill="#2d4a7a"/><path d="M368 0 L314 120 L286 120 L338 0Z" fill="#c2385f"/>
+      <rect x="276" y="110" width="48" height="20" rx="6" fill="url(#ff-metal)"/>
+      <g class="Lamp" data-i="0"><circle class="Flame" cx="300" cy="206" r="120" fill="url(#ff-glow)" opacity=".6"/></g>
+      <circle cx="300" cy="206" r="92" fill="url(#ff-metal)" stroke="${lo}" stroke-width="4"/>
+      <circle cx="300" cy="206" r="74" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3" stroke-dasharray="4 7"/>
+      ${place ? `<text x="300" y="236" text-anchor="middle" font-family="Georgia, serif" font-weight="800" font-size="92" fill="${lo}">${place}</text>` : `<polygon points="${star}" fill="${lo}"/>`}
+    </g>
+    ${sparkle(110, 110, 1, 0)}${sparkle(500, 130, 1.2, -0.6)}${sparkle(520, 330, 0.8, -1.1)}${sparkle(80, 300, 0.7, -0.3)}
+    <rect x="60" y="500" width="480" height="192" rx="26" fill="url(#ff-pplaque)" stroke="url(#ff-metal)" stroke-width="4"/></svg>`;
 }

@@ -5,6 +5,7 @@ namespace ErnestDefoe\Fanfare\Content;
 use DateTimeImmutable;
 use ErnestDefoe\Fanfare\Achievement;
 use ErnestDefoe\Fanfare\Config;
+use ErnestDefoe\Fanfare\Contests;
 use ErnestDefoe\Fanfare\Courses;
 use ErnestDefoe\Fanfare\Looks;
 use ErnestDefoe\Fanfare\Moments;
@@ -40,6 +41,7 @@ class Inject
         protected Occasions $occasions,
         protected People $people,
         protected Courses $courses,
+        protected Contests $contests,
         protected Moments $moments,
         protected Looks $looks,
         protected Repository $cache,
@@ -72,7 +74,7 @@ class Inject
         $data['occasions'] = $occasions;
 
         // The admin's own looks for what is on today, and only those.
-        $on = [...array_column($occasions, 'id'), ...($forum ? ['forum'] : []), ...array_keys(array_filter(['birthday' => $own['mine']['birthday'] ?? false, 'anniversary' => $own['mine']['years'] ?? false, 'course' => $own['myCourses'] ?? false, 'trophy' => $own['moments'] ?? false]))];
+        $on = [...array_column($occasions, 'id'), ...($forum ? ['forum'] : []), ...array_keys(array_filter(['birthday' => $own['mine']['birthday'] ?? false, 'anniversary' => $own['mine']['years'] ?? false, 'course' => $own['myCourses'] ?? false, 'contest' => $own['myContests'] ?? false, 'trophy' => $own['moments'] ?? false]))];
         if ($looks = $this->looks->for($on)) {
             $data['looks'] = $looks;
         }
@@ -94,7 +96,7 @@ class Inject
 
     /**
      * Other members' days as the actor may see them: today's birthdays and
-     * anniversaries, recent course completions, and whom the actor already wished.
+     * anniversaries, recent course completions and contest winners, and whom the actor already wished.
      *
      * @return array<string, mixed>
      */
@@ -110,7 +112,12 @@ class Inject
 
         if ($courses = $this->courses->forViewer($actor)) {
             $data['courses'] = $courses;
-            $wished = $wishes ? $this->congratulated($actor, $courses) : [];
+            $wished = $wishes ? $this->congratulated($actor, Achievement::COURSE, $courses) : [];
+        }
+
+        if ($contests = $this->contests->forViewer($actor)) {
+            $data['contests'] = $contests;
+            $wished = $wishes ? [...$wished, ...$this->congratulated($actor, Achievement::CONTEST, $contests)] : $wished;
         }
 
         $people = $this->people->around($today);
@@ -130,7 +137,7 @@ class Inject
 
     /**
      * The actor's own moments: their birthday, their join anniversary, a course
-     * they completed lately. In a preview, made-up ones.
+     * they completed or a contest they won lately. In a preview, made-up ones.
      *
      * @return array<string, mixed>
      */
@@ -152,12 +159,17 @@ class Inject
             ? ($preview['id'] === 'course' ? [['id' => 0, 'title' => '', 'url' => null, 'at' => $today->format('c')]] : [])
             : $this->courses->mine($actor);
 
+        $contests = $preview !== null
+            // The preview's sample contest is named by the browser too.
+            ? ($preview['id'] === 'contest' ? [['id' => 0, 'title' => '', 'place' => 1, 'awards' => [], 'url' => null, 'at' => $today->format('c')]] : [])
+            : $this->contests->mine($actor);
+
         // The community's moments: a milestone passed, a Community Goal reached.
         $moments = $preview !== null
             ? ($preview['id'] === 'milestone' ? [['id' => 0, 'kind' => 'milestone', 'title' => '', 'message' => null, 'count' => 1000, 'what' => 'members', 'at' => $today->format('c')]] : [])
             : $this->moments->forViewer($actor);
 
-        return $data + array_filter(['myCourses' => $courses, 'moments' => $moments]);
+        return $data + array_filter(['myCourses' => $courses, 'myContests' => $contests, 'moments' => $moments]);
     }
 
     /** ?fanfare=<id> lets an admin see any occasion today, or a birthday, anniversary or the forum's birthday. */
@@ -165,7 +177,7 @@ class Inject
     {
         $id = $request->getQueryParams()[self::PREVIEW] ?? null;
 
-        if (! is_string($id) || ! $actor->isAdmin() || ! (isset($this->config->occasions()[$id]) || in_array($id, ['birthday', 'anniversary', 'forum', 'course', 'milestone'], true))) {
+        if (! is_string($id) || ! $actor->isAdmin() || ! (isset($this->config->occasions()[$id]) || in_array($id, ['birthday', 'anniversary', 'forum', 'course', 'contest', 'milestone'], true))) {
             return null;
         }
 
@@ -262,19 +274,19 @@ class Inject
     }
 
     /**
-     * The course completions the actor already congratulated, among those listed.
+     * The course completions or contest wins the actor already congratulated, among those listed.
      *
-     * @param array{list: list<array{id: int}>} $courses
-     * @return list<string> "course:achievementId"
+     * @param array{list: list<array{id: int}>} $listed
+     * @return list<string> "course:achievementId" or "contest:achievementId"
      */
-    protected function congratulated(User $actor, array $courses): array
+    protected function congratulated(User $actor, string $kind, array $listed): array
     {
         return Wish::query()
             ->where('from_user_id', $actor->id)
-            ->where('kind', Achievement::COURSE)
-            ->whereIn('ref_id', array_column($courses['list'], 'id'))
+            ->where('kind', $kind)
+            ->whereIn('ref_id', array_column($listed['list'], 'id'))
             ->pluck('ref_id')
-            ->map(fn ($id) => Achievement::COURSE.':'.$id)
+            ->map(fn ($id) => $kind.':'.$id)
             ->all();
     }
 

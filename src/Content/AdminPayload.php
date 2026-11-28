@@ -39,6 +39,7 @@ class AdminPayload
             'festoon' => $this->config->festoon(),
             'custom' => array_map(fn (array $d) => ['name' => $d['name'], 'emoji' => $d['emoji']], $this->config->festoonDays()),
             'syllabus' => $this->config->syllabus(),
+            'rosette' => $this->config->rosette(),
             // Milestones: where the forum is now, so admins pick numbers ahead of it, and the tags to count in.
             'counts' => $this->counts(),
             'tags' => $this->config->tags() ? Tag::query()->orderBy('name')->limit(200)->pluck('name', 'id')->all() : [],
