@@ -10,6 +10,7 @@ import type ItemList from 'flarum/common/utils/ItemList';
 import type User from 'flarum/common/models/User';
 import type SettingsPage from 'flarum/forum/components/SettingsPage';
 import { t } from './util';
+import type Birthday from './models/Birthday';
 
 /** The birthday fields as the member edits them, kept on the settings page between redraws. */
 interface BirthdayState {
@@ -18,6 +19,8 @@ interface BirthdayState {
   year: string | number | null;
   visibility: number;
   saving: boolean;
+  /** Loaded from `fanfare-birthdays` when the page opens; null until then. */
+  model: Birthday | null;
 }
 
 /** Saving the birthday: any attributes, or the date once it is whole and changed. */
@@ -34,10 +37,10 @@ interface Saver {
 export default function settingsItems(this: SettingsPage & { fanfare?: BirthdayState }, items: ItemList<Mithril.Children>) {
   const user = this.user!;
   const prefs = user.preferences() || {};
-  const own = app.forum.attribute('fanfareOwnBirthday');
-  const bd = (this.fanfare ??= read(user));
+  const own = !!app.forum.attribute('fanfareOwnBirthday');
+  const bd = (this.fanfare ??= load(user, own));
 
-  const birthday = own ? birthdayFields(bd, saver(user, bd)) : <p className="helpText">{t('settings.datlechin')}</p>;
+  const birthday = !own ? <p className="helpText">{t('settings.datlechin')}</p> : bd.model ? birthdayFields(bd, saver(bd)) : null;
 
   items.add(
     'fanfare',
@@ -50,10 +53,10 @@ export default function settingsItems(this: SettingsPage & { fanfare?: BirthdayS
   );
 }
 
-function saver(user: User, bd: BirthdayState): Saver {
+function saver(bd: BirthdayState): Saver {
   const save = (attrs: Record<string, unknown>) => {
     bd.saving = true;
-    user.save(attrs).finally(() => {
+    bd.model!.save(attrs).finally(() => {
       bd.saving = false;
       m.redraw();
     });
@@ -61,14 +64,11 @@ function saver(user: User, bd: BirthdayState): Saver {
 
   const saveDate = () => {
     if (!bd.month || !bd.day) return;
-    if (
-      `${pad(bd.month)}-${pad(bd.day)}` === user.attribute('fanfareBirthday') &&
-      String(bd.year || '') === String(user.attribute('fanfareBirthYear') || '')
-    )
-      return;
+    const md = `${pad(bd.month)}-${pad(bd.day)}`;
+    if (md === bd.model!.md() && String(bd.year || '') === String(bd.model!.year() || '')) return;
     const year = Number(bd.year);
     if (bd.year && (!Number.isInteger(year) || year < 1900 || year > new Date().getFullYear())) return;
-    save({ fanfareBirthday: `${pad(bd.month)}-${pad(bd.day)}`, fanfareBirthYear: bd.year ? Number(bd.year) : null });
+    save({ md, year: bd.year ? year : null });
   };
 
   return { save, saveDate };
@@ -88,7 +88,7 @@ function birthdayFields(bd: BirthdayState, s: Saver) {
             disabled={bd.saving}
             onclick={() => {
               bd.month = bd.day = bd.year = null;
-              s.save({ fanfareBirthday: null, fanfareBirthYear: null });
+              s.save({ md: null, year: null });
             }}
           >
             {t('settings.clear')}
@@ -102,7 +102,7 @@ function birthdayFields(bd: BirthdayState, s: Saver) {
         disabled={bd.saving}
         onchange={(v: string) => {
           bd.visibility = Number(v);
-          s.save({ fanfareBirthdayVisibility: bd.visibility });
+          s.save({ visibility: bd.visibility });
         }}
       />
     </div>
@@ -112,15 +112,16 @@ function birthdayFields(bd: BirthdayState, s: Saver) {
 function monthSelect(bd: BirthdayState, s: Saver) {
   const months: Record<string, string> = {};
   const fmt = new Intl.DateTimeFormat(app.translator.getLocale?.() || 'en', { month: 'long' });
-  for (let i = 1; i <= 12; i++) months[i] = fmt.format(new Date(2000, i - 1, 1));
+  // String keys: integer-like keys would be sorted ahead of the placeholder.
+  for (let i = 1; i <= 12; i++) months['m' + i] = fmt.format(new Date(2000, i - 1, 1));
 
   return (
     <Select
-      value={bd.month || ''}
+      value={bd.month ? 'm' + bd.month : ''}
       options={{ '': t('settings.month'), ...months }}
       disabled={bd.saving}
       onchange={(v: string) => {
-        bd.month = Number(v) || null;
+        bd.month = Number(v.slice(1)) || null;
         if ((bd.day ?? 0) > new Date(2000, bd.month || 1, 0).getDate()) bd.day = null;
         s.saveDate();
       }}
@@ -130,15 +131,15 @@ function monthSelect(bd: BirthdayState, s: Saver) {
 
 function daySelect(bd: BirthdayState, s: Saver) {
   const days: Record<string, string> = {};
-  for (let i = 1; i <= new Date(2000, bd.month || 1, 0).getDate(); i++) days[i] = String(i);
+  for (let i = 1; i <= new Date(2000, bd.month || 1, 0).getDate(); i++) days['d' + i] = String(i);
 
   return (
     <Select
-      value={bd.day || ''}
+      value={bd.day ? 'd' + bd.day : ''}
       options={{ '': t('settings.day'), ...days }}
       disabled={bd.saving}
       onchange={(v: string) => {
-        bd.day = Number(v) || null;
+        bd.day = Number(v.slice(1)) || null;
         s.saveDate();
       }}
     />
@@ -185,17 +186,22 @@ function pref(user: User, prefs: Record<string, unknown>, key: string, label: Mi
   );
 }
 
-function read(user: User): BirthdayState {
-  const md = user.attribute<string | null>('fanfareBirthday');
-  const visibility = user.attribute<number | null | undefined>('fanfareBirthdayVisibility');
+/** The member's birthday, fetched once when Settings opens (not carried by every page). */
+function load(user: User, own: boolean): BirthdayState {
+  const bd: BirthdayState = { month: null, day: null, year: '', visibility: 1, saving: false, model: null };
+  if (!own) return bd;
 
-  return {
-    month: md ? Number(md.slice(0, 2)) : null,
-    day: md ? Number(md.slice(3, 5)) : null,
-    year: user.attribute<number | null>('fanfareBirthYear') || '',
-    visibility: visibility === null || visibility === undefined ? 1 : visibility,
-    saving: false,
-  };
+  app.store.find<Birthday>('fanfare-birthdays', user.id()!).then((model) => {
+    const md = model.md();
+    bd.month = md ? Number(md.slice(0, 2)) : null;
+    bd.day = md ? Number(md.slice(3, 5)) : null;
+    bd.year = model.year() || '';
+    bd.visibility = model.visibility() ?? 1;
+    bd.model = model;
+    m.redraw();
+  });
+
+  return bd;
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');

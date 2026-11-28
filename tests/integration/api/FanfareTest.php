@@ -169,17 +169,25 @@ class FanfareTest extends TestCase
     #[Test]
     public function members_set_their_own_birthday_and_only_they_see_it()
     {
-        $patch = fn (string $md) => $this->send($this->request('PATCH', '/api/users/2', [
-            'authenticatedAs' => 2,
-            'json' => ['data' => ['type' => 'users', 'id' => '2', 'attributes' => ['fanfareBirthday' => $md, 'fanfareBirthdayVisibility' => 1]]],
+        $patch = fn (string $md, int $as = 2) => $this->send($this->request('PATCH', '/api/fanfare-birthdays/2', [
+            'authenticatedAs' => $as,
+            'json' => ['data' => ['type' => 'fanfare-birthdays', 'id' => '2', 'attributes' => ['md' => $md, 'visibility' => 1]]],
         ]));
+
+        // Never set: the defaults, and no row yet.
+        $fresh = json_decode($this->send($this->request('GET', '/api/fanfare-birthdays/2', ['authenticatedAs' => 2]))->getBody()->getContents(), true);
+        $this->assertSame(['md' => null, 'year' => null, 'visibility' => 1], $fresh['data']['attributes']);
 
         $this->assertSame(422, $patch('13-01')->getStatusCode());
         $this->assertSame(422, $patch('02-30')->getStatusCode());
         $this->assertSame(200, $patch('02-29')->getStatusCode());
         $this->assertSame('02-29', $this->database()->table('fanfare_birthdays')->where('user_id', 2)->value('md'));
 
-        $seen = json_decode($this->send($this->request('GET', '/api/users/3', ['authenticatedAs' => 2]))->getBody()->getContents(), true);
+        // Another member can neither read nor write it; ordinary user documents never carry it.
+        $this->assertSame(404, $this->send($this->request('GET', '/api/fanfare-birthdays/2', ['authenticatedAs' => 3]))->getStatusCode());
+        $this->assertSame(404, $patch('03-01', 3)->getStatusCode());
+        $this->assertContains($this->send($this->request('GET', '/api/fanfare-birthdays/2'))->getStatusCode(), [401, 404], 'guests');
+        $seen = json_decode($this->send($this->request('GET', '/api/users/2', ['authenticatedAs' => 2]))->getBody()->getContents(), true);
         $this->assertArrayNotHasKey('fanfareBirthday', $seen['data']['attributes']);
     }
 

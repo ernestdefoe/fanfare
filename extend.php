@@ -11,9 +11,9 @@
  */
 
 use ErnestDefoe\Fanfare\Api\ForumFields;
+use ErnestDefoe\Fanfare\Api\Resource\BirthdayResource;
 use ErnestDefoe\Fanfare\Api\Resource\WishResource;
 use ErnestDefoe\Fanfare\Birthday;
-use ErnestDefoe\Fanfare\Api\UserFields;
 use ErnestDefoe\Fanfare\Console\GreetCommand;
 use ErnestDefoe\Fanfare\Content\AdminPayload;
 use ErnestDefoe\Fanfare\Content\Inject;
@@ -24,9 +24,7 @@ use ErnestDefoe\Fanfare\Listener\RecordCourseCompletion;
 use ErnestDefoe\Fanfare\Notification\DayBlueprint;
 use ErnestDefoe\Fanfare\Notification\WishBlueprint;
 use ErnestDefoe\Fanfare\Provider;
-use Flarum\Api\Endpoint;
 use Flarum\Api\Resource\ForumResource;
-use Flarum\Api\Resource\UserResource;
 use Flarum\Extend;
 use Flarum\Gdpr\Extend\UserData;
 use Flarum\User\Event\Saving;
@@ -48,10 +46,8 @@ return [
 
     new Extend\ApiResource(WishResource::class),
 
-    (new Extend\ApiResource(UserResource::class))
-        ->fields(UserFields::class)
-        // The birthday fields read the fanfare_birthdays row: one query per list, not per member.
-        ->endpoint(['index', 'show'], fn (Endpoint\Index|Endpoint\Show $endpoint) => $endpoint->eagerLoad('fanfareBirthday')),
+    // A member's birthday, loaded only by Settings → Fanfare.
+    new Extend\ApiResource(BirthdayResource::class),
 
     (new Extend\Model(User::class))
         ->hasOne('fanfareBirthday', Birthday::class, 'user_id'),
