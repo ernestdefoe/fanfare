@@ -5,6 +5,9 @@ ernestdefoe-fanfare:
       delete: Your birthday, your course celebrations and the wishes you sent and received are deleted.
 
   api:
+    upload_missing: Choose a file to upload.
+    upload_image: "That picture can't be used: a PNG, JPEG or WebP image of 2 MB at most."
+    upload_sound: "That sound can't be used: an MP3 or Ogg file of 1 MB at most."
     not_their_day: "It isn't their day, or they don't share it."
 
   forum:

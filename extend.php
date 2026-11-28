@@ -12,6 +12,8 @@
 
 use ErnestDefoe\Fanfare\Api\ForumFields;
 use ErnestDefoe\Fanfare\Api\Resource\BirthdayResource;
+use ErnestDefoe\Fanfare\Api\Resource\LookResource;
+use ErnestDefoe\Fanfare\Api\UploadLookFileController;
 use ErnestDefoe\Fanfare\Api\Resource\WishResource;
 use ErnestDefoe\Fanfare\Birthday;
 use ErnestDefoe\Fanfare\Console\GreetCommand;
@@ -49,6 +51,11 @@ return [
 
     // A member's birthday, loaded only by Settings → Fanfare.
     new Extend\ApiResource(BirthdayResource::class),
+
+    // The admin's own looks for each occasion, and their pictures and sounds.
+    new Extend\ApiResource(LookResource::class),
+    (new Extend\Routes('api'))
+        ->post('/fanfare-looks/{id:\d+}/{kind:image|sound}', 'fanfare.looks.upload', UploadLookFileController::class),
 
     (new Extend\Model(User::class))
         ->hasOne('fanfareBirthday', Birthday::class, 'user_id'),

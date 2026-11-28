@@ -6,6 +6,7 @@ use DateTimeImmutable;
 use ErnestDefoe\Fanfare\Achievement;
 use ErnestDefoe\Fanfare\Config;
 use ErnestDefoe\Fanfare\Courses;
+use ErnestDefoe\Fanfare\Looks;
 use ErnestDefoe\Fanfare\Moments;
 use ErnestDefoe\Fanfare\Occasions;
 use ErnestDefoe\Fanfare\People;
@@ -40,6 +41,7 @@ class Inject
         protected People $people,
         protected Courses $courses,
         protected Moments $moments,
+        protected Looks $looks,
         protected Repository $cache,
         Factory $filesystems,
     ) {
@@ -68,6 +70,12 @@ class Inject
         }
 
         $data['occasions'] = $occasions;
+
+        // The admin's own looks for what is on today, and only those.
+        $on = [...array_column($occasions, 'id'), ...($forum ? ['forum'] : []), ...array_keys(array_filter(['birthday' => $own['mine']['birthday'] ?? false, 'anniversary' => $own['mine']['years'] ?? false, 'course' => $own['myCourses'] ?? false, 'trophy' => $own['moments'] ?? false]))];
+        if ($looks = $this->looks->for($on)) {
+            $data['looks'] = $looks;
+        }
         $data['today'] = $today->format('Y-m-d');
         $data['settings'] = array_filter([
             'intensity' => $this->config->intensity(),
