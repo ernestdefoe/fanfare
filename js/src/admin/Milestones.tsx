@@ -84,7 +84,7 @@ export default class Milestones extends Component<MilestonesAttrs> {
           className="FormControl"
           maxlength={120}
           aria-label={tx('title')}
-          placeholder={tx('title_placeholder')}
+          placeholder={this.example(row)}
           value={row.title || ''}
           oninput={(e: InputEvent) => this.update(i, { title: (e.target as HTMLInputElement).value })}
         />
@@ -99,6 +99,19 @@ export default class Milestones extends Component<MilestonesAttrs> {
         <Button className="Button Button--icon Button--flat" icon="fas fa-trash" aria-label={tx('remove')} onclick={() => this.remove(i)} />
       </div>
     );
+  }
+
+  /** The title members get when this one is left empty, for this row's number and metric. */
+  example(row: Milestone): string {
+    const count = new Intl.NumberFormat(app.translator.getLocale?.() || 'en').format(Number(row.at) || 0);
+    const tag = row.tag ? this.attrs.data.tags?.[String(row.tag)] : null;
+    const example =
+      row.metric === 'tag'
+        ? tag
+          ? tx('example_tag', { count, tag })
+          : tx('example_tag_unpicked', { count })
+        : tx('example_' + (['members', 'discussions', 'posts'].includes(row.metric) ? row.metric : 'members'), { count });
+    return tx('title_placeholder', { example });
   }
 
   list(): Milestone[] {
