@@ -147,7 +147,7 @@ class Config
         $tz = (string) $this->settings->get(self::TIMEZONE);
 
         if ($tz === '' && $this->festoon()) {
-            $tz = $this->container->make(\Ernestdefoe\Festoon\Config::class)->timezone();
+            $tz = $this->container->make(\ErnestDefoe\Festoon\Config::class)->timezone();
         }
 
         return new DateTimeZone(in_array($tz, timezone_identifiers_list(), true) ? $tz : date_default_timezone_get());
@@ -213,7 +213,7 @@ class Config
 
         $out = [];
 
-        foreach ($this->container->make(\Ernestdefoe\Festoon\Config::class)->looks() as $id => $look) {
+        foreach ($this->container->make(\ErnestDefoe\Festoon\Config::class)->looks() as $id => $look) {
             $date = $look->date();
 
             if ($look->group() !== 'custom' || ! $look->enabled() || ($date['type'] ?? '') !== 'range') {

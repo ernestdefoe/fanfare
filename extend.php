@@ -105,7 +105,7 @@ return [
             new With('syllabus'),
             // Course completions, confirmed by Syllabus.
             (new Extend\Event())
-                ->listen(\Ernestdefoe\Syllabus\Event\CourseCompleted::class, RecordCourseCompletion::class)
+                ->listen(\ErnestDefoe\Syllabus\Event\CourseCompleted::class, RecordCourseCompletion::class)
                 ->listen(Saving::class, ForgetCourseList::class),
         ])
         ->whenExtensionEnabled('ernestdefoe-community-goals', fn () => [

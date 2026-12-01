@@ -176,9 +176,9 @@ class Occasions
 
         if ($this->config->festoon() && isset(self::CATALOGUE[$id]['festoon'])) {
             [$look, $part] = explode(':', self::CATALOGUE[$id]['festoon']) + [1 => 'date'];
-            $found = $this->container->make(\Ernestdefoe\Festoon\Config::class)->look($look)?->toArray()[$part] ?? null;
+            $found = $this->container->make(\ErnestDefoe\Festoon\Config::class)->look($look)?->toArray()[$part] ?? null;
 
-            if (is_array($found) && ($day = ($this->festoonDates ??= new \Ernestdefoe\Festoon\Calendar\Dates($tz, $this->cache))->on($found, $year))) {
+            if (is_array($found) && ($day = ($this->festoonDates ??= new \ErnestDefoe\Festoon\Calendar\Dates($tz, $this->cache))->on($found, $year))) {
                 return $day;
             }
         }

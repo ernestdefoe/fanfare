@@ -3,8 +3,8 @@
 namespace ErnestDefoe\Fanfare\Listener;
 
 use ErnestDefoe\Fanfare\Courses;
-use Ernestdefoe\Syllabus\Certificate;
-use Ernestdefoe\Syllabus\Event\CourseCompleted;
+use ErnestDefoe\Syllabus\Certificate;
+use ErnestDefoe\Syllabus\Event\CourseCompleted;
 
 /**
  * Syllabus confirmed a member completed a course (once per member and course,

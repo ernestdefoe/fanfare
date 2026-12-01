@@ -3,7 +3,7 @@
 namespace ErnestDefoe\Fanfare;
 
 use Carbon\Carbon;
-use Ernestdefoe\Syllabus\Course;
+use ErnestDefoe\Syllabus\Course;
 use Flarum\Http\UrlGenerator;
 use Flarum\User\User;
 use Illuminate\Contracts\Cache\Repository;

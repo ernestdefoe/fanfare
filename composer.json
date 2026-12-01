@@ -36,13 +36,15 @@
         "flarum/core": "^2.0"
     },
     "suggest": {
-        "ernestdefoe/syllabus": "Celebrate members who complete a course",
+        "ernestdefoe/syllabus": "<1.6.3",
         "ernestdefoe/festoon": "Holiday dates from Festoon, and your own Festoon days celebrated too",
         "datlechin/flarum-birthdays": "Use its birthday field and privacy choices",
         "ernestdefoe/community-goals": "Celebrate every member when a Community Goal is reached",
         "ernestdefoe/rosette": "Celebrate the podium and award winners of Rosette contests and game jams"
     },
     "conflict": {
+        "ernestdefoe/festoon": "<1.5.1",
+        "ernestdefoe/syllabus": "<1.6.2",
         "ernestdefoe/community-goals": "<1.1"
     },
     "autoload": {
