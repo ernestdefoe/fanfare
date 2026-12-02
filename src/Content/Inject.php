@@ -18,8 +18,8 @@ use Flarum\Http\RequestUtil;
 use Flarum\Post\Post;
 use Flarum\User\User;
 use Illuminate\Contracts\Cache\Repository;
-use Illuminate\Contracts\Filesystem\Factory;
 use Illuminate\Contracts\Filesystem\Cloud;
+use Illuminate\Contracts\Filesystem\Factory;
 use Psr\Http\Message\ServerRequestInterface as Request;
 
 /**

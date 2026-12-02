@@ -13,8 +13,8 @@
 use ErnestDefoe\Fanfare\Api\ForumFields;
 use ErnestDefoe\Fanfare\Api\Resource\BirthdayResource;
 use ErnestDefoe\Fanfare\Api\Resource\LookResource;
-use ErnestDefoe\Fanfare\Api\UploadLookFileController;
 use ErnestDefoe\Fanfare\Api\Resource\WishResource;
+use ErnestDefoe\Fanfare\Api\UploadLookFileController;
 use ErnestDefoe\Fanfare\Birthday;
 use ErnestDefoe\Fanfare\Console\GreetCommand;
 use ErnestDefoe\Fanfare\Content\AdminPayload;

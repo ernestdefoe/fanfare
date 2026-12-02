@@ -2,6 +2,7 @@
 
 namespace ErnestDefoe\Fanfare\Api\Resource;
 
+use Carbon\Carbon;
 use ErnestDefoe\Fanfare\Achievement;
 use ErnestDefoe\Fanfare\Birthday;
 use ErnestDefoe\Fanfare\Config;
@@ -10,7 +11,6 @@ use ErnestDefoe\Fanfare\Courses;
 use ErnestDefoe\Fanfare\Notification\WishBlueprint;
 use ErnestDefoe\Fanfare\People;
 use ErnestDefoe\Fanfare\Wish;
-use Carbon\Carbon;
 use Flarum\Api\Endpoint;
 use Flarum\Api\Resource\AbstractDatabaseResource;
 use Flarum\Api\Schema;

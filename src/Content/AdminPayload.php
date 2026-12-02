@@ -6,8 +6,8 @@ use ErnestDefoe\Fanfare\Config;
 use ErnestDefoe\Fanfare\Milestones;
 use ErnestDefoe\Fanfare\Occasions;
 use Flarum\Frontend\Document;
-use Illuminate\Contracts\Cache\Repository;
 use Flarum\Tags\Tag;
+use Illuminate\Contracts\Cache\Repository;
 
 /** The admin page's live numbers: when each occasion falls next (Festoon's own days too), and what is installed beside Fanfare. */
 class AdminPayload

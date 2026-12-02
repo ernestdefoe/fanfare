@@ -24,8 +24,7 @@ class WishBlueprint implements BlueprintInterface, AlertableInterface
         public readonly int $year,
         public readonly int $ref = 0,
         public readonly ?string $title = null,
-    )
-    {
+    ) {
     }
 
     public function getFromUser(): ?User
