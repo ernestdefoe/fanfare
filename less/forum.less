@@ -39,7 +39,7 @@
 .FanfareWidget-close.Button {
   position: absolute;
   top: 6px;
-  right: 6px;
+  inset-inline-end: 6px;
   width: 32px;
   height: 32px;
   min-height: 32px;
@@ -48,7 +48,7 @@
   color: var(--muted-color);
 }
 .FanfareWidget-close.Button:hover, .FanfareWidget-close.Button:focus-visible { color: var(--text-color); background: var(--body-bg); }
-.FanfareWidget--sidebar .FanfareWidget-heading:first-child, .FanfareWidget:not(.FanfareWidget--strip) .FanfareWidget-group:first-child .FanfareWidget-heading { padding-right: 34px; }
+.FanfareWidget--sidebar .FanfareWidget-heading:first-child, .FanfareWidget:not(.FanfareWidget--strip) .FanfareWidget-group:first-child .FanfareWidget-heading { padding-inline-end: 34px; }
 .FanfareWidget-heading {
   margin: 2px 0 8px;
   font-size: 12px;
@@ -103,7 +103,8 @@ html:not(#x-hi) .FanfareWidget a.FanfareWidget-contest:hover { text-decoration: 
   box-sizing: border-box;
   gap: 4px;
   margin: 0 0 12px;
-  padding: 8px 4px 8px 8px;
+  padding-block: 8px;
+  padding-inline: 8px 4px;
 
   .FanfareWidget-scroll {
     display: flex;
@@ -115,7 +116,8 @@ html:not(#x-hi) .FanfareWidget a.FanfareWidget-contest:hover { text-decoration: 
   }
   .FanfareWidget-group { display: flex; gap: 8px; align-items: center; margin: 0; flex: none; }
   .FanfareWidget-heading { margin: 0 4px; flex: none; white-space: nowrap; }
-  .FanfareWidget-row { flex: none; padding: 3px 4px 3px 3px; border-radius: 999px; background: var(--body-bg); }
+  .FanfareWidget-row { flex: none; padding-block: 3px;
+ padding-inline: 3px 4px; border-radius: 999px; background: var(--body-bg); }
   .FanfareWidget-name { max-width: 9em; }
   .FanfareWidget-close.Button { position: static; flex: none; }
 }
@@ -123,6 +125,11 @@ html:not(#x-hi) .FanfareWidget a.FanfareWidget-contest:hover { text-decoration: 
 .FanfareWidget--strip .FanfareWidget-scroll.is-more {
   -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent);
   mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent);
+}
+// More to see lies past the end edge: the left one in a right-to-left forum.
+.FanfareWidget--strip .FanfareWidget-scroll.is-more:dir(rtl) {
+  -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 48px), transparent);
+  mask-image: linear-gradient(to left, #000 calc(100% - 48px), transparent);
 }
 .FanfareWidget--strip.is-wide { display: flex; }
 @media (max-width: 767px) {

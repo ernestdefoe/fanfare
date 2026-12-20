@@ -75,7 +75,8 @@ export default class Widget extends Component<WidgetAttrs> {
     const el = (this.element as HTMLElement | undefined)?.querySelector<HTMLElement>('.FanfareWidget-scroll');
     if (!el) return;
     if (!this.scrollCue) {
-      this.scrollCue = () => el.classList.toggle('is-more', el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+      // scrollLeft runs from 0 to negative in a right-to-left forum: the distance scrolled is its size.
+      this.scrollCue = () => el.classList.toggle('is-more', Math.abs(el.scrollLeft) + el.clientWidth < el.scrollWidth - 4);
       el.addEventListener('scroll', this.scrollCue, { passive: true });
       window.addEventListener('resize', this.scrollCue);
     }
